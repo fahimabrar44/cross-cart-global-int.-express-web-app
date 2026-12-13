@@ -127,6 +127,13 @@ export async function PUT(
         req,
       });
     }
+    if (targetUser?.role === "admin" && !isSuperAdmin && !isSelf) {
+      return errorResponse({
+        status: 403,
+        message: "Only a super admin can modify another administrator account",
+        req,
+      });
+    }
 
     const body: UpdateUserBody = await req.json();
 
@@ -267,14 +274,14 @@ export async function PATCH(
       });
     }
 
-    // Moderators can verify/activate customers, but never other staff.
+    // Only a super admin can modify administrator-level accounts.
     if (
-      authResult.user.role === "moderator" &&
-      (targetUser?.role === "admin" || targetUser?.role === "super_admin")
+      (targetUser?.role === "admin" || targetUser?.role === "super_admin") &&
+      authResult.user.role !== "super_admin"
     ) {
       return errorResponse({
         status: 403,
-        message: "Moderators cannot modify administrator accounts",
+        message: "Only a super admin can modify administrator accounts",
         req,
       });
     }
@@ -348,12 +355,12 @@ export async function DELETE(
       .select("role")
       .lean<{ role?: string } | null>();
     if (
-      targetUser?.role === "super_admin" &&
+      (targetUser?.role === "admin" || targetUser?.role === "super_admin") &&
       authResult.user.role !== "super_admin"
     ) {
       return errorResponse({
         status: 403,
-        message: "Only a super admin can delete a super admin account",
+        message: "Only a super admin can delete an administrator account",
         req,
       });
     }
