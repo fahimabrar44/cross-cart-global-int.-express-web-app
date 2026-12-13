@@ -135,7 +135,7 @@ export default function ApiConfigPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator", "user"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator", "user"]}>
       <div className="space-y-6" data-testid="api-config-page">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>

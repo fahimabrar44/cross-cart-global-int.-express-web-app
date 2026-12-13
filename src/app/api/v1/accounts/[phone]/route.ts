@@ -9,7 +9,7 @@ interface UpdateUserBody {
   name?: string;
   email?: string;
   phone?: string;
-  role?: "user" | "admin" | "moderator";
+  role?: "user" | "moderator" | "admin" | "super_admin";
   isActive?: boolean;
   isVerified?: boolean;
   password?: string;
@@ -62,8 +62,7 @@ export async function GET(
     // Access control: users can only fetch their own account; admins and moderators can fetch any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied", req });
@@ -106,17 +105,50 @@ export async function PUT(
     if (!authResult.user) {
       return errorResponse({ status: 401, message: "Unauthorized", req });
     }
-    const isAdmin = authResult.user.role === "admin";
+    const isAdmin = ["super_admin", "admin"].includes(authResult.user.role);
+    const isSuperAdmin = authResult.user.role === "super_admin";
     const isSelf = authResult.user.phone === phone;
     if (!isAdmin && !isSelf) {
       return errorResponse({ status: 403, message: "Admin access required", req });
     }
 
+    const targetUser = await User.findOne({ phone })
+      .select("role")
+      .lean<{ role?: string } | null>();
+
+    // Admin-level accounts are protected from lower-privileged admins.
+    if (
+      targetUser?.role === "super_admin" &&
+      !isSuperAdmin
+    ) {
+      return errorResponse({
+        status: 403,
+        message: "Only a super admin can modify a super admin account",
+        req,
+      });
+    }
+
     const body: UpdateUserBody = await req.json();
 
     // Validate role if provided
-    if (body.role && !["user", "admin", "moderator"].includes(body.role)) {
+    if (body.role && !["super_admin", "admin", "moderator", "user"].includes(body.role)) {
       return errorResponse({ status: 400, message: "Invalid role", req });
+    }
+
+    if (body.role === "super_admin" && !isSuperAdmin) {
+      return errorResponse({
+        status: 403,
+        message: "Only a super admin can assign the super admin role",
+        req,
+      });
+    }
+
+    if (isSelf && body.role !== undefined && body.role !== authResult.user.role) {
+      return errorResponse({
+        status: 403,
+        message: "You cannot change your own role",
+        req,
+      });
     }
 
     // If an admin is changing the phone (the lookup key), make sure the new
@@ -209,7 +241,7 @@ export async function PATCH(
       return errorResponse({ status: 401, message: "Unauthorized", req });
     }
 
-    if (!authResult.user || (authResult.user.role !== "admin" && authResult.user.role !== "moderator")) {
+    if (!authResult.user || (!["super_admin", "admin", "moderator"].includes(authResult.user.role))) {
       return errorResponse({ status: 403, message: "Admin or moderator access required", req });
     }
 
@@ -218,6 +250,33 @@ export async function PATCH(
     const { phone } = await params;
     if (!phone) {
       return errorResponse({ status: 400, message: "Phone parameter is required", req });
+    }
+
+    const targetUser = await User.findOne({ phone })
+      .select("role")
+      .lean<{ role?: string } | null>();
+
+    if (
+      targetUser?.role === "super_admin" &&
+      authResult.user.role !== "super_admin"
+    ) {
+      return errorResponse({
+        status: 403,
+        message: "Only a super admin can modify a super admin account",
+        req,
+      });
+    }
+
+    // Moderators can verify/activate customers, but never other staff.
+    if (
+      authResult.user.role === "moderator" &&
+      (targetUser?.role === "admin" || targetUser?.role === "super_admin")
+    ) {
+      return errorResponse({
+        status: 403,
+        message: "Moderators cannot modify administrator accounts",
+        req,
+      });
     }
 
     const body: {
@@ -274,7 +333,7 @@ export async function DELETE(
       return errorResponse({ status: 401, message: "Unauthorized", req });
     }
 
-    if (!authResult.user || authResult.user.role !== "admin") {
+    if (!authResult.user || !["super_admin", "admin"].includes(authResult.user.role)) {
       return errorResponse({ status: 403, message: "Admin access required", req });
     }
 
@@ -283,6 +342,27 @@ export async function DELETE(
     const { phone } = await params;
     if (!phone) {
       return errorResponse({ status: 400, message: "Phone parameter is required", req });
+    }
+
+    const targetUser = await User.findOne({ phone })
+      .select("role")
+      .lean<{ role?: string } | null>();
+    if (
+      targetUser?.role === "super_admin" &&
+      authResult.user.role !== "super_admin"
+    ) {
+      return errorResponse({
+        status: 403,
+        message: "Only a super admin can delete a super admin account",
+        req,
+      });
+    }
+    if (authResult.user.phone === phone) {
+      return errorResponse({
+        status: 400,
+        message: "You cannot delete your own account",
+        req,
+      });
     }
 
     const deletedUser = await User.findOneAndDelete({ phone }).lean();

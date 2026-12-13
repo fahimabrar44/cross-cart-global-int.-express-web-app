@@ -10,7 +10,7 @@ export const GET = createModeratorHandler(async ({ req, user }) => {
     await connectDB();
 
     // Verify admin/moderator access
-    if (!user || (user.role !== "admin" && user.role !== "moderator")) {
+    if (!user || (!["super_admin", "admin", "moderator"].includes(user.role))) {
       return errorResponse({
         status: 403,
         message: "Admin or moderator access required",

@@ -3,10 +3,11 @@ import { NextRequest } from "next/server";
 import { User } from "@/server/models/User.model";
 import connectDB from "@/config/db";
 import { getAccessToken } from "@/server/common/authCookies";
+import { isAdminRole, isStaffRole, type AppRole } from "@/lib/roles";
 
 export interface AuthenticatedUser {
   id: string;
-  role: "user" | "admin" | "moderator";
+  role: AppRole;
   email: string;
   phone: string;
   name: string;
@@ -77,7 +78,7 @@ export const requireAuth = async (req: NextRequest): Promise<AuthenticatedUser> 
 export const requireAdmin = async (req: NextRequest): Promise<AuthenticatedUser> => {
   const user = await requireAuth(req);
   
-  if (user.role !== "admin") {
+  if (!isAdminRole(user.role)) {
     throw new Error("Admin access required");
   }
   
@@ -87,7 +88,7 @@ export const requireAdmin = async (req: NextRequest): Promise<AuthenticatedUser>
 export const requireAdminOrModerator = async (req: NextRequest): Promise<AuthenticatedUser> => {
   const user = await requireAuth(req);
   
-  if (user.role !== "admin" && user.role !== "moderator") {
+  if (!isStaffRole(user.role)) {
     throw new Error("Admin or moderator access required");
   }
   

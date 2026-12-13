@@ -299,11 +299,11 @@ export default function ZonesPage() {
             onSearch={handleSearch}
             onRefresh={handleRefresh}
             onCreateNew={
-              (user.role === "admin" || user.role === "moderator")
+              (["super_admin", "admin", "moderator"].includes(user.role))
                 ? () => setIsCreateModalOpen(true)
                 : undefined
             }
-            showCreateNew={(user.role === "admin" || user.role === "moderator")}
+            showCreateNew={(["super_admin", "admin", "moderator"].includes(user.role))}
             createNewLabel="Add Zone"
             emptyMessage="No zones found"
             pagination={{

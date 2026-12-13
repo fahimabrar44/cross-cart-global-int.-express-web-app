@@ -33,10 +33,10 @@ export async function GET(req: NextRequest) {
     if (apiKey) {
       const apiAuth = await AuthMiddleware.validateApiKey(req);
       if (!apiAuth.success && apiAuth.response) return apiAuth.response;
-      isInternal = ["admin", "moderator"].includes(apiAuth.user?.role || "");
+      isInternal = ["super_admin", "admin", "moderator"].includes(apiAuth.user?.role || "");
     } else {
       const authResult = await AuthMiddleware.authenticate(req);
-      isInternal = ["admin", "moderator"].includes(authResult.user?.role || "");
+      isInternal = ["super_admin", "admin", "moderator"].includes(authResult.user?.role || "");
     }
 
     const url = new URL(req.url);

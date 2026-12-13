@@ -34,7 +34,7 @@ export const GET = createAuthHandler(async ({ req, user }) => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const query: any = {};
 
-    const isStaff = user?.role === "admin" || user?.role === "moderator";
+    const isStaff = ["super_admin", "admin", "moderator"].includes(user?.role || "");
 
     // Role-based filtering: regular users only ever see their own
     // notifications. Admin/moderator see every notification in the system and
@@ -130,7 +130,7 @@ export const POST = createAuthHandler(async ({ req, user }) => {
       body.userId === "all";
 
     if (isBroadcast) {
-      if (user?.role !== "admin") {
+      if (!["super_admin", "admin"].includes(user?.role || "")) {
         return errorResponse({
           status: 403,
           message: "Only admins can broadcast notifications",
@@ -173,7 +173,7 @@ export const POST = createAuthHandler(async ({ req, user }) => {
     let targetUserId = user?.id;
     if (body.userId) {
       // Only admin can create notifications for other users
-      if (user?.role !== "admin") {
+      if (!["super_admin", "admin"].includes(user?.role || "")) {
         return errorResponse({
           status: 403,
           message: "Only admins can create notifications for other users",

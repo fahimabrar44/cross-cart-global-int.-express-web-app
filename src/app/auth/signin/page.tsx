@@ -28,7 +28,7 @@ interface User {
   name: string;
   email: string;
   phone: string;
-  role: "user" | "admin" | "moderator";
+  role: "user" | "moderator" | "admin" | "super_admin";
   isVerified:boolean;
   isActive:boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

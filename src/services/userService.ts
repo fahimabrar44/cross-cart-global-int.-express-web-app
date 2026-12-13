@@ -2,7 +2,7 @@ import { api, withPagination, PaginationParams } from "@/lib/api";
 import { User, ApiResponse } from "@/types";
 
 export interface UserFilters extends PaginationParams {
-  role?: "admin" | "moderator" | "user";
+  role?: "super_admin" | "admin" | "moderator" | "user";
   isActive?: boolean;
   isVerified?: boolean;
   email?: string;
@@ -15,7 +15,7 @@ export interface CreateUserData {
   name: string;
   email: string;
   phone: string;
-  role: "admin" | "moderator" | "user";
+  role: "super_admin" | "admin" | "moderator" | "user";
   password: string;
   isActive?: boolean;
   isVerified?: boolean;
@@ -25,7 +25,7 @@ export interface UpdateUserData {
   name?: string;
   email?: string;
   phone?: string;
-  role?: "admin" | "moderator" | "user";
+  role?: "super_admin" | "admin" | "moderator" | "user";
   isActive?: boolean;
   isVerified?: boolean;
   avatar?: string | null;

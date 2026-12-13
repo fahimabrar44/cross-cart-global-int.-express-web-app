@@ -12,7 +12,7 @@ import WorldLoader from "@/components/ui/world-loader";
 
 export default function ExportPage() {
   const { user } = useAuth();
-  const isStaff = user?.role === "admin" || user?.role === "moderator";
+  const isStaff = ["super_admin", "admin", "moderator"].includes(user?.role || "");
   const [status, setStatus] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -20,7 +20,7 @@ export default function ExportPage() {
 
   if (!isStaff) {
     return (
-        <RoleGuard allowedRoles={["admin", "moderator"]}>
+        <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
           <WorldLoader />
         </RoleGuard>
     );
@@ -68,7 +68,7 @@ export default function ExportPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
       <div className="space-y-6" data-testid="export-page">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Export Orders</h1>

@@ -25,8 +25,7 @@ export async function POST(
     // Users can only update payment on their own orders; staff can update any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator"
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role)
     ) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const order: any = await Order.findById(id).select("parcel.sender").lean();

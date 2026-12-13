@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 
 interface RoleGuardProps {
   children: ReactNode;
-  allowedRoles: ("admin" | "moderator" | "user")[];
+  allowedRoles: ("super_admin" | "admin" | "moderator" | "user")[];
   fallbackRoute?: string;
 }
 

@@ -1,3 +1,5 @@
+import type { AppRole } from "@/lib/roles";
+
 // Core User and Authentication Types
 export interface User {
   id: string;
@@ -5,7 +7,7 @@ export interface User {
   name: string;
   email: string;
   phone: string;
-  role: "user" | "admin" | "moderator";
+  role: AppRole;
   avatar?: string | null;
   isVerified: boolean;
   isActive: boolean;
@@ -48,7 +50,7 @@ export interface CreateUserData {
   name: string;
   email: string;
   phone: string;
-  role: "admin" | "moderator" | "user";
+  role: AppRole;
   password: string;
   isActive: boolean;
   isVerified: boolean;
@@ -58,7 +60,7 @@ export interface UpdateUserData {
   name?: string;
   email?: string;
   phone?: string;
-  role?: "admin" | "moderator" | "user";
+  role?: AppRole;
   password?: string;
   isActive?: boolean;
   isVerified?: boolean;
@@ -637,7 +639,7 @@ export interface SystemSettings {
 }
 
 // Utility Types
-export type Role = "admin" | "moderator" | "user";
+export type Role = AppRole;
 export type Permission = "create" | "read" | "update" | "delete";
 export type EntityType =
   | "orders"
@@ -655,6 +657,18 @@ export interface RolePermissions {
 
 // Default role permissions
 export const DEFAULT_PERMISSIONS: Record<Role, RolePermissions> = {
+  super_admin: {
+    orders: ["create", "read", "update", "delete"],
+    users: ["create", "read", "update", "delete"],
+    pickups: ["create", "read", "update", "delete"],
+    reviews: ["create", "read", "update", "delete"],
+    notifications: ["create", "read", "update", "delete"],
+    content: ["create", "read", "update", "delete"],
+    offers: ["create", "read", "update", "delete"],
+    settings: ["create", "read", "update", "delete"],
+    tracks: ["create", "read", "update", "delete"],
+    analytics: ["read"],
+  },
   admin: {
     orders: ["create", "read", "update", "delete"],
     users: ["create", "read", "update", "delete"],

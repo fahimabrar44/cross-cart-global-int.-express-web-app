@@ -24,10 +24,10 @@ async function isInternalRequest(req: NextRequest): Promise<boolean> {
   if (apiKey) {
     const apiAuth = await AuthMiddleware.validateApiKey(req);
     if (!apiAuth.success && apiAuth.response) return false;
-    return ["admin", "moderator"].includes(apiAuth.user?.role || "");
+    return ["super_admin", "admin", "moderator"].includes(apiAuth.user?.role || "");
   }
   const authResult = await AuthMiddleware.authenticate(req);
-  return ["admin", "moderator"].includes(authResult.user?.role || "");
+  return ["super_admin", "admin", "moderator"].includes(authResult.user?.role || "");
 }
 
 /**

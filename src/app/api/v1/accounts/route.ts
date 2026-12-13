@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
     }
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-expect-error
-    if (authResult.user.role !== 'admin' && authResult.user.role !== 'moderator') {
+    if (!['super_admin', 'admin', 'moderator'].includes(authResult.user.role)) {
       return NextResponse.json(
         { success: false, message: "Admin or moderator access required" },
         { status: 403 }
@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search");
 
     // Validate role if provided
-    if (role && !['user', 'admin', 'moderator'].includes(role)) {
+    if (role && !['super_admin', 'admin', 'moderator', 'user'].includes(role)) {
       return NextResponse.json(
         { success: false, message: "Invalid role parameter" },
         { status: 400 }
@@ -131,7 +131,7 @@ export async function POST(req: NextRequest) {
     }
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-expect-error
-    if (authResult.user.role !== "admin") {
+    if (!["super_admin", "admin"].includes(authResult.user.role)) {
       return errorResponse({ status: 403, message: "Admin access required", req });
     }
 
@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
       email?: string;
       phone?: string;
       password?: string;
-      role?: "user" | "admin" | "moderator";
+      role?: "user" | "moderator" | "admin" | "super_admin";
       isActive?: boolean;
       isVerified?: boolean;
     };
@@ -157,11 +157,20 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    if (role && !["user", "admin", "moderator"].includes(role)) {
+    if (role && !["super_admin", "admin", "moderator", "user"].includes(role)) {
       return errorResponse({ status: 400, message: "Invalid role", req });
     }
 
     const finalRole = role || "user";
+
+    // Only a super admin can mint another super admin.
+    if (finalRole === "super_admin" && authResult.user?.role !== "super_admin") {
+      return errorResponse({
+        status: 403,
+        message: "Only a super admin can create a super admin account",
+        req,
+      });
+    }
 
     const existingUser = await User.findOne({ $or: [{ email }, { phone }] })
       .select("email phone")

@@ -110,7 +110,7 @@ export default function UsersPage() {
 
   useEffect(() => {
     loadUsers();
-    if (currentUser?.role === "admin" || currentUser?.role === "moderator") {
+    if (["super_admin", "admin", "moderator"].includes(currentUser?.role || "")) {
       loadStats();
     }
   }, [filters, currentUser?.role, loadUsers, loadStats]);
@@ -308,7 +308,7 @@ export default function UsersPage() {
 
   const handleRefresh = () => {
     loadUsers();
-    if (currentUser?.role === "admin" || currentUser?.role === "moderator") {
+    if (["super_admin", "admin", "moderator"].includes(currentUser?.role || "")) {
       loadStats();
     }
   };
@@ -376,7 +376,7 @@ export default function UsersPage() {
       </div>
 
       {/* Stats Cards - Only for admin/moderator */}
-      {(currentUser.role === "admin" || currentUser.role === "moderator") && stats && (
+      {(["super_admin", "admin", "moderator"].includes(currentUser.role)) && stats && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -704,7 +704,7 @@ export default function UsersPage() {
                       </div>
                     )}
                   </div>
-                  {(currentUser.role === "admin" || currentUser.role === "moderator") && (
+                  {(["super_admin", "admin", "moderator"].includes(currentUser.role)) && (
                     <div className="flex space-x-2 pt-1">
                       <Button
                         onClick={() => handleNidVerification(selectedUser, true)}

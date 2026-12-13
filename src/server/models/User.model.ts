@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto"; 
+import type { AppRole } from "@/lib/roles";
 import { Document, Schema, model, models } from "mongoose";
 
 export interface IUser extends Document {
@@ -7,7 +8,7 @@ export interface IUser extends Document {
   phone: string;
   email: string;
   password: string;
-  role: "user" | "admin" | "moderator";
+  role: AppRole;
   isActive: boolean;
   isVerified: boolean;
   avatar?: string;
@@ -137,8 +138,8 @@ const userSchema = new Schema<IUser>(
     role: {
       type: String,
       enum: {
-        values: ["user", "admin", "moderator"],
-        message: "Role must be either user, admin, or moderator"
+        values: ["user", "moderator", "admin", "super_admin"],
+        message: "Role must be user, moderator, admin, or super_admin"
       },
       default: "user",
     },

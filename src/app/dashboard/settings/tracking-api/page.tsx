@@ -175,7 +175,7 @@ export default function TrackingApiSettingsPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
       <div className="space-y-6" data-testid="tracking-api-settings-page">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>

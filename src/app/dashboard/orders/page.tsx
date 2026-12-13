@@ -147,7 +147,7 @@ export default function OrdersPage() {
   });
 
   // Payment, rider assignment and courier tracking are staff-only (admin/moderator)
-  const isStaff = user?.role === "admin" || user?.role === "moderator";
+  const isStaff = ["super_admin", "admin", "moderator"].includes(user?.role || "");
   const canProcessPayment = isStaff;
 
   // Load orders and stats

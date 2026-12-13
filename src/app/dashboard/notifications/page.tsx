@@ -144,8 +144,8 @@ function getChannelIcon(channel: Channel) {
 
 export default function NotificationsPage() {
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
-  const isStaff = user?.role === "admin" || user?.role === "moderator";
+  const isAdmin = ["super_admin", "admin"].includes(user?.role || "");
+  const isStaff = ["super_admin", "admin", "moderator"].includes(user?.role || "");
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [users, setUsers] = useState<UserOption[]>([]);
@@ -593,7 +593,7 @@ export default function NotificationsPage() {
   ];
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator", "user"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator", "user"]}>
       <div className="space-y-6" data-testid="notifications-page">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>

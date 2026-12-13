@@ -4,13 +4,14 @@ import { ApiAccessLog } from "@/server/models/ApiAccessLog.model";
 import { User } from "@/server/models/User.model";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { NextRequest, NextResponse } from "next/server";
+import type { AppRole } from "@/lib/roles";
 
 export interface AuthUser {
   id: string;
   phone: string;
   email: string;
   name: string;
-  role: "user" | "admin" | "moderator";
+  role: AppRole;
   isActive: boolean;
   isVerified: boolean;
   permissions?: string[];

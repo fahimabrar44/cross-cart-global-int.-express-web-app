@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
     }
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-expect-error
-    if (authResult.user.role !== "admin" && authResult.user.role !== "moderator") {
+    if (!["super_admin", "admin", "moderator"].includes(authResult.user.role)) {
       return new NextResponse("Forbidden", { status: 403 });
     }
 
@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const query: any = {};
 
-    if (role && ["user", "admin", "moderator"].includes(role)) query.role = role;
+    if (role && ["super_admin", "admin", "moderator", "user"].includes(role)) query.role = role;
     if (isActiveParam !== null) query.isActive = isActiveParam === "true";
     if (isVerifiedParam !== null) query.isVerified = isVerifiedParam === "true";
 

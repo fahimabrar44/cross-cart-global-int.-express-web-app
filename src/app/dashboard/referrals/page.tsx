@@ -14,7 +14,7 @@ type Referral = any;
 
 export default function ReferralsPage() {
   const { user } = useAuth();
-  const isStaff = user?.role === "admin" || user?.role === "moderator";
+  const isStaff = ["super_admin", "admin", "moderator"].includes(user?.role || "");
   const [myInfo, setMyInfo] = useState<Referral>(null);
   const [list, setList] = useState<Referral[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,7 +72,7 @@ export default function ReferralsPage() {
   const rewardsText = `Use my CrossCart referral code ${myInfo?.referralCode || ""} and get exclusive shipping discounts! Sign up here: ${baseOrigin}/auth/signup?ref=${myInfo?.referralCode || ""}`;
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator", "user"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator", "user"]}>
       <div className="space-y-6" data-testid="referrals-page">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Referral Program</h1>

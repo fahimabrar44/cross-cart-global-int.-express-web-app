@@ -239,7 +239,7 @@ export function OrderForm({
   }, []);
 
   const canManageItems =
-    user?.role === "admin" || user?.role === "moderator";
+    ["super_admin", "admin", "moderator"].includes(user?.role || "");
 
   /**
    * When a typed name matches a saved item, copy its default price into the

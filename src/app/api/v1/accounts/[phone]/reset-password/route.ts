@@ -37,7 +37,7 @@ export async function POST(
       return errorResponse({ status: 401, message: "Unauthorized", req });
     }
 
-    if (!authResult.user || (authResult.user.role !== "admin" && authResult.user.role !== "moderator")) {
+    if (!authResult.user || (!["super_admin", "admin", "moderator"].includes(authResult.user.role))) {
       return errorResponse({ status: 403, message: "Admin or moderator access required", req });
     }
 

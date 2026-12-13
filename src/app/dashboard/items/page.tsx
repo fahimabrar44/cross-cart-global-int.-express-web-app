@@ -59,7 +59,7 @@ export default function ItemsPage() {
     totalPages: 0,
   });
 
-  const canManage = user?.role === "admin" || user?.role === "moderator";
+  const canManage = ["super_admin", "admin", "moderator"].includes(user?.role || "");
 
   const loadItems = useCallback(async () => {
     try {

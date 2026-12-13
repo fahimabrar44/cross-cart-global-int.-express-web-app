@@ -16,7 +16,7 @@ export const GET = createAuthHandler(async ({ req, user }) => {
     }
 
     const dbUser = (await User.findById(user.id)
-      .select("name email phone role avatar isVerified isActive lastLogin")
+      .select("name email phone role avatar isVerified isActive lastLogin preferences")
       .lean()) as unknown as {
       _id: unknown;
       name?: string;
@@ -47,6 +47,7 @@ export const GET = createAuthHandler(async ({ req, user }) => {
           isVerified: dbUser.isVerified,
           isActive: dbUser.isActive,
           lastLogin: dbUser.lastLogin || null,
+          preferences: (dbUser as { preferences?: unknown }).preferences || null,
         },
       },
       req,

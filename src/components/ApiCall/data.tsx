@@ -366,8 +366,9 @@ export const UserData = {
 };
 
 // Export navigation data getter function
-export const getNavigationData = (role: "admin" | "moderator" | "user") => {
+export const getNavigationData = (role: "super_admin" | "admin" | "moderator" | "user") => {
   switch (role) {
+    case "super_admin":
     case "admin":
       return AdminData;
     case "moderator":
@@ -381,6 +382,7 @@ export const getNavigationData = (role: "admin" | "moderator" | "user") => {
 
 // Export constants for use in other components
 export const USER_ROLES = {
+  SUPER_ADMIN: "super_admin",
   ADMIN: "admin",
   MODERATOR: "moderator",
   USER: "user",

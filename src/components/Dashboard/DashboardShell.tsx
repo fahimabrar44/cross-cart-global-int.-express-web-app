@@ -117,7 +117,7 @@ export default function DashboardShell({
   }, []);
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator", "user"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator", "user"]}>
       <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>
         <AppSideBar />
         <SidebarInset className="min-w-0">

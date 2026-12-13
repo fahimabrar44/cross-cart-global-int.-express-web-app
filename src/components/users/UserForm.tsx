@@ -35,7 +35,7 @@ const userFormSchema = z.object({
   phone: z.string().min(1, "Phone number is required").refine((v) => validatePhone(v).valid, "Enter a valid phone number"),
   
                   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  role: z.enum(["admin", "moderator", "user"], {
+  role: z.enum(["super_admin", "admin", "moderator", "user"], {
     message: "Please select a role",
   }),
   password: z.string().optional(),
@@ -86,7 +86,7 @@ interface UserFormProps {
   onSubmit: (data: CreateUserData | UpdateUserData) => void;
   onCancel: () => void;
   loading?: boolean;
-  currentUserRole: "admin" | "moderator" | "user";
+  currentUserRole: "super_admin" | "admin" | "moderator" | "user";
 }
 
 export function UserForm({ 
@@ -197,7 +197,11 @@ export function UserForm({
       { value: "user", label: "User", description: "Basic user with limited permissions" },
     ];
 
-    if (currentUserRole === "admin" || currentUserRole === "moderator") {
+    if (
+      currentUserRole === "admin" ||
+      currentUserRole === "super_admin" ||
+      currentUserRole === "moderator"
+    ) {
       options.push({
         value: "moderator",
         label: "Moderator",
@@ -205,11 +209,19 @@ export function UserForm({
       });
     }
 
-    if (currentUserRole === "admin") {
+    if (currentUserRole === "admin" || currentUserRole === "super_admin") {
       options.push({
         value: "admin",
         label: "Administrator",
         description: "Full system access and permissions",
+      });
+    }
+
+    if (currentUserRole === "super_admin") {
+      options.push({
+        value: "super_admin",
+        label: "Super Admin",
+        description: "Unrestricted access, including administrator management",
       });
     }
 

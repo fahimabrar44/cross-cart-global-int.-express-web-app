@@ -29,8 +29,7 @@ export async function PATCH(
     // Access control: users can only manage their own configs
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied", req });

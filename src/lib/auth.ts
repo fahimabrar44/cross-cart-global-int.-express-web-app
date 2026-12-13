@@ -2,13 +2,14 @@ import { User } from "@/server/models/User.model";
 import jwt from "jsonwebtoken";
 import { NextRequest } from "next/server";
 import connectDB from "@/config/db";
+import type { AppRole } from "@/lib/roles";
 
 export interface AuthUser {
   id: string;
   name: string;
   phone: string;
   email: string;
-  role: "user" | "admin" | "moderator";
+  role: AppRole;
   isActive: boolean;
   isVerified: boolean;
   avatar?: string;

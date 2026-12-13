@@ -43,7 +43,7 @@ async function findUserByPhone(phone: string): Promise<Types.ObjectId | null> {
 }
 
 function isStaff(role?: string): boolean {
-  return role === "admin" || role === "moderator";
+  return ["super_admin", "admin", "moderator"].includes(role || "");
 }
 
 /**

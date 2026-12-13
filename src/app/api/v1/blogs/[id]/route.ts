@@ -40,8 +40,7 @@ export async function GET(
       const authResult = await verifyAuth(req);
       const isStaff =
         authResult.success &&
-        (authResult.user?.role === "admin" ||
-          authResult.user?.role === "moderator");
+        (["super_admin", "admin", "moderator"].includes(authResult.user?.role || ""));
       if (!isStaff) {
         return errorResponse({ status: 404, message: "Blog not found", req });
       }

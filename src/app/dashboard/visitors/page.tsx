@@ -75,7 +75,7 @@ export default function VisitorsPage() {
     d ? new Date(d).toLocaleString() : "—";
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
       <div className="p-4 md:p-6 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>

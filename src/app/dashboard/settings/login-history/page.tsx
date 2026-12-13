@@ -61,7 +61,7 @@ export default function LoginHistoryPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator", "user"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator", "user"]}>
       <div className="space-y-6" data-testid="login-history-page">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Account Activity</h1>

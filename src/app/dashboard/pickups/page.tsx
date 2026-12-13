@@ -431,7 +431,7 @@ export default function PickupsPage() {
   };
 
   const canEditPickup = (pickup: Pickup) => {
-    if (user?.role === "admin" || user?.role === "moderator") return true;
+    if (["super_admin", "admin", "moderator"].includes(user?.role || "")) return true;
     if (user?.role === "user" && pickup.user._id === user.id) {
       return ["pending", "scheduled"].includes(pickup.status);
     }
@@ -439,11 +439,11 @@ export default function PickupsPage() {
   };
 
   const canUpdateStatus = () => {
-    return user?.role === "admin" || user?.role === "moderator";
+    return ["super_admin", "admin", "moderator"].includes(user?.role || "");
   };
 
   const canDeletePickup = () => {
-    return user?.role === "admin";
+    return ["super_admin", "admin"].includes(user?.role || "");
   };
 
   const columns = [
@@ -552,7 +552,7 @@ export default function PickupsPage() {
   ];
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator", "user"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator", "user"]}>
       <div className="space-y-6" data-testid="pickups-page">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>

@@ -24,7 +24,7 @@ async function getAccessible(req: NextRequest, id: string): Promise<{ success: b
     return { success: false, response: errorResponse({ status: 404, message: "Notification not found", req }) };
   }
 
-  const isStaff = authResult.user?.role === "admin" || authResult.user?.role === "moderator";
+  const isStaff = ["super_admin", "admin", "moderator"].includes(authResult.user?.role || "");
   const isOwner = notification.userId?.toString() === authResult.user?.id;
 
   if (!isStaff && !isOwner) {

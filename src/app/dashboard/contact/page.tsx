@@ -225,7 +225,7 @@ export default function ContactPage() {
   );
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
       <div className="space-y-6" data-testid="contact-page">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">

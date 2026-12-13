@@ -53,7 +53,7 @@ export function NotificationPanel({
   const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
   const [limit, setLimit] = useState(20);
   const { user } = useAuth();
-  const isStaff = user?.role === "admin" || user?.role === "moderator";
+  const isStaff = ["super_admin", "admin", "moderator"].includes(user?.role || "");
 
   const fetchNotifications = useCallback(async () => {
     if (!user) return;

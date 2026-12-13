@@ -37,7 +37,7 @@ export function AppSideBar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             avatar: "",
           },
         }
-      : auth.user?.role == "admin"
+      : auth.user?.role == "admin" || auth.user?.role == "super_admin"
       ? {
           ...AdminData,
           user: {

@@ -494,7 +494,7 @@ export const POST = createPublicHandler(async ({ req, user }) => {
     // Staff may create orders on behalf of a customer, so keep the entered
     // sender details for admin/moderator accounts.
     const isStaffUser =
-      user?.role === "admin" || user?.role === "moderator";
+      ["super_admin", "admin", "moderator"].includes(user?.role || "");
     if (user && !isStaffUser) {
       sender.phone = user.phone;
       sender.email = user.email;

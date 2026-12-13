@@ -240,7 +240,7 @@ export default function RateChartsPage() {
     onToggleStatus: handleToggleStatus,
   });
 
-  const isAdminView = user?.role === "admin" || user?.role === "moderator";
+  const isAdminView = ["super_admin", "admin", "moderator"].includes(user?.role || "");
   // helper to safely compute average of min final price per route
   const computeAvgMinBasePrice = () => {
     if (!prices || prices.length === 0) return "0.00";
@@ -376,11 +376,11 @@ export default function RateChartsPage() {
             onSearch={handleSearch}
             onRefresh={handleRefresh}
             onCreateNew={
-              (user.role === "admin" || user.role === "moderator")
+              (["super_admin", "admin", "moderator"].includes(user.role))
                 ? () => setIsCreateModalOpen(true)
                 : undefined
             }
-            showCreateNew={(user.role === "admin" || user.role === "moderator")}
+            showCreateNew={(["super_admin", "admin", "moderator"].includes(user.role))}
             createNewLabel="Create Price Chart"
             emptyMessage="No price charts found"
             pagination={{

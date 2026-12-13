@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 import { errorResponse } from "./response";
 import { getClientIp } from "./requestIp";
 import { consumeRateLimit } from "@/server/services/rateLimitService";
+import { isAdminRole, isStaffRole } from "@/lib/roles";
 
 interface ApiHandlerOptions {
   requireAuth?: boolean;
@@ -85,7 +86,7 @@ export function createApiHandler(
         }
 
         // Check admin access
-        if (options.requireAdmin && user.role !== "admin") {
+        if (options.requireAdmin && !isAdminRole(user.role)) {
           return errorResponse({
             status: 403,
             message: "Admin access required",
@@ -94,11 +95,7 @@ export function createApiHandler(
         }
 
         // Check moderator or admin access
-        if (
-          options.requireModerator &&
-          user.role !== "admin" &&
-          user.role !== "moderator"
-        ) {
+        if (options.requireModerator && !isStaffRole(user.role)) {
           return errorResponse({
             status: 403,
             message: "Admin or moderator access required",

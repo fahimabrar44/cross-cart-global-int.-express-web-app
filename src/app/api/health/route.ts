@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
   try {
     const viewer = await authenticateToken(req);
     canViewDetails =
-      viewer?.role === "admin" || viewer?.role === "moderator";
+      ["super_admin", "admin", "moderator"].includes(viewer?.role || "");
   } catch {
     canViewDetails = false;
   }

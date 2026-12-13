@@ -649,7 +649,7 @@ function CareersPage() {
 
 export default function CareersPageWrapped() {
   return (
-    <RoleGuard allowedRoles={["admin", "moderator"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
       <CareersPage />
     </RoleGuard>
   );

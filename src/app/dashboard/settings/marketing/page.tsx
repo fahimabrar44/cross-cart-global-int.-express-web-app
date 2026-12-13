@@ -145,7 +145,7 @@ export default function MarketingSettingsPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
       <div className="w-full h-auto bg-section py-8">
         <div className="container mx-auto px-4 max-w-3xl">
           <div className="mb-6">

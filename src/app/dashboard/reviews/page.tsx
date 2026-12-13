@@ -254,7 +254,7 @@ function ReviewsContent() {
         )}
       </div>
 
-      {(review.status === "pending" || user?.role === "admin") && (
+      {(review.status === "pending" || ["super_admin", "admin"].includes(user?.role || "")) && (
         <div className="flex flex-wrap space-x-2 pt-4 border-t">
           {review.status === "pending" && (
             <>
@@ -277,7 +277,7 @@ function ReviewsContent() {
               </Button>
             </>
           )}
-          {user?.role === "admin" && (
+          {["super_admin", "admin"].includes(user?.role || "") && (
             <Button
               variant="outline"
               onClick={() => handleDelete(review)}
@@ -302,7 +302,7 @@ function ReviewsContent() {
   }) => <label className={className}>{children}</label>;
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
       <div className="space-y-6" data-testid="reviews-page">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -419,7 +419,7 @@ function ReviewsContent() {
               label: "Delete",
               onClick: handleDelete,
               variant: "destructive",
-              condition: () => user?.role === "admin",
+              condition: () => ["super_admin", "admin"].includes(user?.role || ""),
             },
           ]}
         />

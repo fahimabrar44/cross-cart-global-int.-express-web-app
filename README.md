@@ -80,3 +80,45 @@ The system implements comprehensive data models including:
 - **ESLint**: Code linting and quality assurance
 - **Autoprefixer**: CSS vendor prefix automation
 - **PostCSS**: CSS processing and optimization
+
+## Roles
+
+The API supports four roles, ordered by privilege:
+
+`user < moderator < admin < super_admin`
+
+- `super_admin` is a strict superset of `admin`. Only a super admin can create,
+  promote, modify or delete another super admin.
+- Moderators can manage orders, pickups and verify customer accounts, but
+  cannot modify administrator accounts.
+- Shared role helpers live in `src/lib/roles.ts`; use them for new checks
+  instead of comparing role strings directly.
+
+Bootstrap the first super admin:
+
+```bash
+# Add SUPERADMIN_NAME, SUPERADMIN_EMAIL, SUPERADMIN_PHONE and
+# SUPERADMIN_PASSWORD to .env.local, then:
+npm run seed:superadmin
+```
+
+## Mobile app API
+
+The React Native app in `../cross-cart-global-int.-mobile-app` consumes the
+`/api/v1` API with Bearer tokens (no cookies). Two mobile-focused endpoints
+were added:
+
+- `GET /api/v1/mobile/bootstrap` — one role-aware home-screen payload with the
+  profile, order stats, revenue (staff), unread notifications and capabilities.
+- `GET /api/v1/mobile/config` — public branding, support contacts and version
+  metadata.
+
+Access tokens last 15 minutes; the app sends the refresh token to
+`POST /api/v1/auth/refresh-token` and retries the request once.
+
+### CORS
+
+Native apps do not need CORS. If you preview the mobile app in a browser, add
+that origin to `CORS_ALLOWED_ORIGINS`. Local Expo web origins
+(`http://localhost:8081`, `http://localhost:19006`) are allowed automatically
+in development.

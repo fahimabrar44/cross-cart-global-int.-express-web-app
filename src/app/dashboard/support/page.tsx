@@ -48,7 +48,7 @@ export default function SupportPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["user", "admin", "moderator"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator", "user"]}>
       <div className="space-y-6" data-testid="support-page">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Support</h1>

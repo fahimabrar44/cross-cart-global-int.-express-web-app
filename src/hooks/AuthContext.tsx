@@ -16,7 +16,7 @@ interface User {
   name: string;
   email: string;
   phone: string;
-  role: "user" | "admin" | "moderator";
+  role: "user" | "moderator" | "admin" | "super_admin";
   avatar?: string;
   isVerified: boolean;
   isActive: boolean;

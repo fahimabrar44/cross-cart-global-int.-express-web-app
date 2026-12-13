@@ -73,8 +73,7 @@ export async function GET(
     // Access control: users can only access their own account; admins and moderators can access any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied - You can only access your own account data", req });
@@ -116,8 +115,7 @@ export async function PUT(
     // Access control: users can only access their own account; admins and moderators can access any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied - You can only access your own account data", req });
@@ -193,8 +191,7 @@ export async function PATCH(
     // Access control: users can only access their own account; admins and moderators can access any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied - You can only access your own account data", req });
@@ -270,8 +267,7 @@ export async function DELETE(
     // Access control: users can only access their own account; admins and moderators can access any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied - You can only access your own account data", req });

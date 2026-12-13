@@ -147,7 +147,7 @@ export default function CouponsPage() {
     }
   };
 
-  return (    <RoleGuard allowedRoles={["admin", "moderator"]}>
+  return (    <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
       <div className="space-y-6" data-testid="coupons-page">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>

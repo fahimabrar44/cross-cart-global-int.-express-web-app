@@ -113,7 +113,7 @@ export default function CountriesPage() {
 
   useEffect(() => {
     loadCountries();
-    if (user?.role === "admin" || user?.role === "moderator") {
+    if (["super_admin", "admin", "moderator"].includes(user?.role || "")) {
       loadStats();
     }
   }, [filters, user?.role, loadCountries, loadStats]);
@@ -246,7 +246,7 @@ export default function CountriesPage() {
 
   const handleRefresh = () => {
     loadCountries();
-    if (user?.role === "admin" || user?.role === "moderator") {
+    if (["super_admin", "admin", "moderator"].includes(user?.role || "")) {
       loadStats();
     }
   };
@@ -276,7 +276,7 @@ export default function CountriesPage() {
       </div>
 
       {/* Stats Cards - Only for admin/moderator */}
-      {(user.role === "admin" || user.role === "moderator") && stats && (
+      {(["super_admin", "admin", "moderator"].includes(user.role)) && stats && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -370,11 +370,11 @@ export default function CountriesPage() {
             onSearch={handleSearch}
             onRefresh={handleRefresh}
             onCreateNew={
-              (user.role === "admin" || user.role === "moderator")
+              (["super_admin", "admin", "moderator"].includes(user.role))
                 ? () => setIsCreateModalOpen(true)
                 : undefined
             }
-            showCreateNew={(user.role === "admin" || user.role === "moderator")}
+            showCreateNew={(["super_admin", "admin", "moderator"].includes(user.role))}
             createNewLabel="Add Country"
             emptyMessage="No countries found"
             pagination={{

@@ -47,7 +47,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         headers: { authorization: provided },
       });
       const user = await authenticateToken(bearer as NextRequest).catch(() => null);
-      if (user && (user.role === "admin" || user.role === "moderator")) {
+      if (user && (["super_admin", "admin", "moderator"].includes(user.role))) {
         allowed = true;
       }
     }

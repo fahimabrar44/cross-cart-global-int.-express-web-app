@@ -36,7 +36,7 @@ export async function POST(
     }
 
     const authUser = authResult.user;
-    const isStaff = authUser?.role === "admin" || authUser?.role === "moderator";
+    const isStaff = ["super_admin", "admin", "moderator"].includes(authUser?.role || "");
 
     // Users can only upload to their own account; staff can upload for any account
     if (!isStaff && authUser?.phone !== phone) {

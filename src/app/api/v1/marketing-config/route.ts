@@ -53,7 +53,7 @@ export const GET = createApiHandler(
 export const PUT = createApiHandler(
   async ({ req, user }) => {
     try {
-      if (!user || user.role !== "admin") {
+      if (!user || !["super_admin", "admin"].includes(user.role)) {
         return errorResponse({ status: 403, message: "Forbidden", req });
       }
       const body = await req.json();

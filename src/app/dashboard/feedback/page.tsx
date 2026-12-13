@@ -50,7 +50,7 @@ export default function FeedbackPage() {
   ];
 
   return (
-    <RoleGuard allowedRoles={["user", "admin", "moderator"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator", "user"]}>
       <div className="space-y-6 max-w-2xl mx-auto" data-testid="feedback-page">
         <div className="text-center">
           <div className="mx-auto bg-soft-green rounded-full p-4 inline-flex">

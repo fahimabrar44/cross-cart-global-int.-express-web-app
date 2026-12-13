@@ -30,6 +30,7 @@
     "lint": "eslint .",
     "check-types": "tsc --noEmit",
     "seed:zones": "node scripts/seed-zones.mjs",
+    "seed:superadmin": "node scripts/seed-superadmin.mjs",
     "db:drop-unsafe-indexes": "node scripts/drop-unsafe-indexes.mjs",
     "format": "prettier --write ."
   },

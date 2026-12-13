@@ -7,7 +7,7 @@ import WorldLoader from "@/components/ui/world-loader";
 
 interface ProtectedRouteProps {
   children: ReactNode;
-  requiredRoles?: ("user" | "admin" | "moderator")[];
+  requiredRoles?: ("user" | "moderator" | "admin" | "super_admin")[];
   redirectTo?: string;
 }
 

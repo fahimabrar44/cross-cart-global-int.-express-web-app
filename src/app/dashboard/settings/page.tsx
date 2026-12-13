@@ -246,7 +246,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator", "user"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator", "user"]}>
       <div className="space-y-6" data-testid="settings-page">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
@@ -557,7 +557,7 @@ export default function SettingsPage() {
 
                   <Separator />
 
-                  {user?.role === "admin" && (
+                  {["super_admin", "admin"].includes(user?.role || "") && (
                     <div>
                       <Label>Admin Tools</Label>
                       <p className="text-sm text-gray-500 mb-2">

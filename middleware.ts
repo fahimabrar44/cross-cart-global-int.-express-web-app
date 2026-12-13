@@ -15,7 +15,14 @@ const configuredOrigins = (process.env.CORS_ALLOWED_ORIGINS || "")
   .filter(Boolean);
 
 const allowAll = configuredOrigins.includes("*");
-const allowedOrigins = configuredOrigins.filter((origin) => origin !== "*");
+const devOrigins =
+  process.env.NODE_ENV === "production"
+    ? []
+    : ["http://localhost:8081", "http://localhost:19006"];
+const allowedOrigins = [
+  ...configuredOrigins.filter((origin) => origin !== "*"),
+  ...devOrigins,
+];
 
 const ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const ALLOWED_HEADERS = "Content-Type, Authorization, X-Requested-With";

@@ -43,8 +43,7 @@ export async function GET(
     // Access control: users can only access their own account; admins and moderators can access any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied - You can only access your own account data", req });
@@ -90,8 +89,7 @@ export async function POST(
     // Access control: users can only access their own account; admins and moderators can access any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied - You can only access your own account data", req });
@@ -168,8 +166,7 @@ export async function PUT(
     // Access control: users can only access their own account; admins and moderators can access any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied - You can only access your own account data", req });
@@ -193,7 +190,15 @@ export async function PUT(
       location?: { type: "Point"; coordinates: [number, number] };
     } = { ...body };
     if (body.country) updateData.country = new Types.ObjectId(body.country);
-    
+
+    // findOneAndUpdate bypasses the schema pre-save hook, so keep the
+    // single-default invariant explicitly when this address is promoted.
+    if (body.isDefault === true) {
+      await Address.updateMany(
+        { user: user._id, _id: { $ne: body.addressId }, isDeleted: false },
+        { $set: { isDefault: false } }
+      );
+    }
 
     const updatedAddress = await Address.findOneAndUpdate(
       { _id: body.addressId, user: user._id, isDeleted: false },
@@ -252,8 +257,7 @@ export async function PATCH(
     // Access control: users can only access their own account; admins and moderators can access any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied - You can only access your own account data", req });
@@ -277,7 +281,15 @@ export async function PATCH(
       location?: { type: "Point"; coordinates: [number, number] };
     } = { ...body };
     if (body.country) updateData.country = new Types.ObjectId(body.country);
-    
+
+    // findOneAndUpdate bypasses the schema pre-save hook, so keep the
+    // single-default invariant explicitly when this address is promoted.
+    if (body.isDefault === true) {
+      await Address.updateMany(
+        { user: user._id, _id: { $ne: body.addressId }, isDeleted: false },
+        { $set: { isDefault: false } }
+      );
+    }
 
     const updatedAddress = await Address.findOneAndUpdate(
       { _id: body.addressId, user: user._id, isDeleted: false },
@@ -338,8 +350,7 @@ export async function DELETE(
     // Access control: users can only access their own account; admins and moderators can access any
     if (
       authResult.user &&
-      authResult.user.role !== "admin" &&
-      authResult.user.role !== "moderator" &&
+      !["super_admin", "admin", "moderator"].includes(authResult.user.role) &&
       authResult.user.phone !== phone
     ) {
       return errorResponse({ status: 403, message: "Access denied - You can only access your own account data", req });

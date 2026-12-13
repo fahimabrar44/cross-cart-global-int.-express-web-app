@@ -406,7 +406,7 @@ export default function AnalyticsPage() {
 
   if (loading) {
     return (
-      <RoleGuard allowedRoles={["admin", "moderator"]}>
+      <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
@@ -438,7 +438,7 @@ export default function AnalyticsPage() {
 
   if (error && !data.generatedAt) {
     return (
-      <RoleGuard allowedRoles={["admin", "moderator"]}>
+      <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
         <div className="space-y-6">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
@@ -467,7 +467,7 @@ export default function AnalyticsPage() {
   }
 
   return (
-    <RoleGuard allowedRoles={["admin", "moderator"]}>
+    <RoleGuard allowedRoles={["super_admin", "admin", "moderator"]}>
       <div className="space-y-6" data-testid="analytics-page">
         {/* Header */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
