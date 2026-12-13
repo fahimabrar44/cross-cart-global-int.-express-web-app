@@ -15,14 +15,24 @@ const configuredOrigins = (process.env.CORS_ALLOWED_ORIGINS || "")
   .filter(Boolean);
 
 const allowAll = configuredOrigins.includes("*");
-const devOrigins =
-  process.env.NODE_ENV === "production"
-    ? []
-    : ["http://localhost:8081", "http://localhost:19006"];
-const allowedOrigins = [
-  ...configuredOrigins.filter((origin) => origin !== "*"),
-  ...devOrigins,
+const configuredAllowedOrigins = configuredOrigins.filter(
+  (origin) => origin !== "*"
+);
+
+/**
+ * Expo's web dev server origins. These are always allowed for local previews,
+ * but without cookie credentials — the mobile client authenticates with
+ * Bearer tokens, not browser cookies. This avoids exposing cookie-based
+ * sessions to arbitrary localhost pages while keeping Expo web usable.
+ */
+const EXPO_WEB_ORIGINS = [
+  "http://localhost:8081",
+  "http://localhost:19006",
+  "http://127.0.0.1:8081",
+  "http://127.0.0.1:19006",
 ];
+
+const allowedOrigins = [...configuredAllowedOrigins, ...EXPO_WEB_ORIGINS];
 
 const ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const ALLOWED_HEADERS = "Content-Type, Authorization, X-Requested-With";
@@ -36,6 +46,17 @@ function corsHeaders(origin: string | null): Record<string, string> {
   // Credentials (cookies) cannot be combined with a wildcard origin.
   if (allowAll) {
     return { "Access-Control-Allow-Origin": "*" };
+  }
+
+  // Local Expo preview: Bearer-token requests only, never cookies.
+  if (
+    EXPO_WEB_ORIGINS.includes(origin) &&
+    !configuredAllowedOrigins.includes(origin)
+  ) {
+    return {
+      "Access-Control-Allow-Origin": origin,
+      Vary: "Origin",
+    };
   }
 
   return {

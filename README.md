@@ -120,8 +120,10 @@ Access tokens last 15 minutes; the app sends the refresh token to
 
 Native apps do not need CORS. If you preview the mobile app in a browser, add
 that origin to `CORS_ALLOWED_ORIGINS`. Local Expo web origins
-(`http://localhost:8081`, `http://localhost:19006`) are allowed automatically
-in development.
+(`http://localhost:8081`, `http://localhost:19006`) are always allowed for
+Bearer-token requests, including against the production deployment. Those
+local origins never receive cookie credentials, so a local page cannot use a
+browser session from the production site.
 
 ## Operations
 
