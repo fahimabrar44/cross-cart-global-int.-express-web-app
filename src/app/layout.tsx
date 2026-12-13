@@ -11,21 +11,23 @@ import Script from "next/script";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
+// Self-hosted variable fonts. Fetching Google Fonts at build time made Vercel
+// production builds depend on an external service, which occasionally failed.
+const inter = localFont({
+  src: "./fonts/inter-latin-variable.woff2",
   variable: "--font-inter",
   display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "400 800",
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+const plusJakartaSans = localFont({
+  src: "./fonts/plus-jakarta-sans-latin-variable.woff2",
   variable: "--font-plus-jakarta",
   display: "swap",
-  weight: ["400", "600", "700"],
+  weight: "400 700",
 });
 
 export const metadata: Metadata = {
