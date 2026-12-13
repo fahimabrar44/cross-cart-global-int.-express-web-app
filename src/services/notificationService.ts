@@ -116,7 +116,7 @@ export class NotificationService {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const deliveryPromises: Promise<any>[] = [];
 
-      if (channels.includes("push")) {
+      if (channels.includes("push") && user.preferences?.notifications?.push !== false) {
         deliveryPromises.push(
           this.sendPushNotification({
             userId: user._id.toString(),

@@ -689,8 +689,12 @@ export default function NotificationsPage() {
                   <SelectItem value="system">System</SelectItem>
                   <SelectItem value="account">Account</SelectItem>
                   <SelectItem value="order">Order</SelectItem>
+                  <SelectItem value="pickup">Pickup</SelectItem>
                   <SelectItem value="payment">Payment</SelectItem>
                   <SelectItem value="security">Security</SelectItem>
+                  <SelectItem value="promotion">Promotion</SelectItem>
+                  <SelectItem value="announcement">Announcement</SelectItem>
+                  <SelectItem value="marketing">Marketing</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -936,8 +940,11 @@ export default function NotificationsPage() {
                         <SelectItem value="system">System</SelectItem>
                         <SelectItem value="account">Account</SelectItem>
                         <SelectItem value="order">Order</SelectItem>
+                        <SelectItem value="pickup">Pickup</SelectItem>
                         <SelectItem value="payment">Payment</SelectItem>
                         <SelectItem value="security">Security</SelectItem>
+                        <SelectItem value="promotion">Promotion</SelectItem>
+                        <SelectItem value="announcement">Announcement</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

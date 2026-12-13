@@ -1,8 +1,5 @@
 import connectDB from "@/config/db";
-import {
-  createPublicHandler,
-  createAuthHandler,
-} from "@/server/common/apiWrapper";
+import { createAuthHandler } from "@/server/common/apiWrapper";
 import { errorResponse, successResponse } from "@/server/common/response";
 import { escapeRegex } from "@/server/common/regex";
 import { isStaffRole } from "@/lib/roles";
@@ -164,15 +161,23 @@ export const GET = createAuthHandler(async ({ req, user }) => {
 });
 
 // POST: create a pickup request with an optional live GPS location.
-export const POST = createPublicHandler(async ({ req, user }) => {
+export const POST = createAuthHandler(async ({ req, user }) => {
   try {
     await connectDB();
+
+    if (!user) {
+      return errorResponse({
+        status: 401,
+        message: "Please sign in to request a pickup",
+        req,
+      });
+    }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const body = (await req.json().catch(() => ({}))) as any;
 
     let userId = "";
-    if (user && !isStaffRole(user.role)) {
+    if (!isStaffRole(user.role)) {
       // A customer may only create pickups for their own account.
       userId = user.id;
     } else {

@@ -335,7 +335,7 @@ export default function PickupsPage() {
       }
 
       if (statusFormData.notes) {
-        payload.notes = statusFormData.notes;
+        payload.note = statusFormData.notes;
       }
 
       const response = await PickupService.updatePickup(
