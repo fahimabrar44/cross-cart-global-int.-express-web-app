@@ -50,6 +50,7 @@ import {
   Package,
   Plus,
   Trash2,
+  UserCheck,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -65,10 +66,13 @@ interface Pickup {
   address: any;
   preferredDate: string;
   preferredTimeSlot: string;
-  status: "pending" | "scheduled" | "in-progress" | "completed" | "cancelled";
+  status: "pending" | "scheduled" | "in-progress" | "completed" | "failed" | "cancelled";
   notes: string;
   cost: number;// eslint-disable-next-line @typescript-eslint/no-explicit-any
   moderator?: any;
+  assignedAt?: string | null;
+  location?: { type: "Point"; coordinates: [number, number] } | null;
+  locationLabel?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -378,6 +382,28 @@ export default function PickupsPage() {
     }
   };
 
+  const handleAssignToMe = async (pickup: Pickup) => {
+    if (!user?.id) return;
+    try {
+      setCreating(true);
+      const response = await PickupService.patchPickup(pickup._id, {
+        action: "assign",
+        moderatorId: user.id,
+        note: "Assigned from dashboard",
+      });
+      if (response.status == 200) {
+        toast.success("Pickup assigned to you");
+        fetchPickups();
+      } else {
+        toast.error(response.message || "Failed to assign pickup");
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to assign pickup");
+    } finally {
+      setCreating(false);
+    }
+  };
+
   const openEditModal = (pickup: Pickup) => {
     setSelectedPickup(pickup);
     setEditFormData({
@@ -418,6 +444,7 @@ export default function PickupsPage() {
       scheduled: { variant: "secondary", color: "text-primary" },
       "in-progress": { variant: "default", color: "text-purple-600" },
       completed: { variant: "default", color: "text-green-600" },
+      failed: { variant: "outline", color: "text-orange-600" },
       cancelled: { variant: "destructive", color: "text-red-600" },
     };
 
@@ -524,6 +551,17 @@ export default function PickupsPage() {
               data-testid={`edit-pickup-${pickup._id}`}
             >
               <Edit className="h-4 w-4" />
+            </Button>
+          )}
+          {canUpdateStatus() && !pickup.moderator && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleAssignToMe(pickup)}
+              title="Assign pickup to me"
+              data-testid={`assign-pickup-${pickup._id}`}
+            >
+              <UserCheck className="h-4 w-4" />
             </Button>
           )}
           {canUpdateStatus() && (
@@ -1081,6 +1119,7 @@ export default function PickupsPage() {
                     <SelectItem value="scheduled">Scheduled</SelectItem>
                     <SelectItem value="in-progress">In Progress</SelectItem>
                     <SelectItem value="completed">Completed</SelectItem>
+                    <SelectItem value="failed">Failed</SelectItem>
                     <SelectItem value="cancelled">Cancelled</SelectItem>
                   </SelectContent>
                 </Select>
@@ -1166,13 +1205,44 @@ export default function PickupsPage() {
                   </div>
                 </div>
 
-                <div>
-                  <Label className="text-muted-foreground">User</Label>
-                  <p className="font-medium">{selectedPickup.user.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {selectedPickup.user.phone} • {selectedPickup.user.email}
-                  </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-muted-foreground">User</Label>
+                    <p className="font-medium">{selectedPickup.user.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {selectedPickup.user.phone} • {selectedPickup.user.email}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-muted-foreground">Assigned To</Label>
+                    <p className="font-medium">
+                      {selectedPickup.moderator?.name || "Unassigned"}
+                    </p>
+                    {selectedPickup.assignedAt && (
+                      <p className="text-sm text-muted-foreground">
+                        {new Date(selectedPickup.assignedAt).toLocaleString()}
+                      </p>
+                    )}
+                  </div>
                 </div>
+
+                {selectedPickup.location?.coordinates?.length === 2 && (
+                  <div>
+                    <Label className="text-muted-foreground">Live Location</Label>
+                    <p className="text-sm">
+                      {selectedPickup.locationLabel || "Captured GPS location"}
+                    </p>
+                    <Button asChild size="sm" variant="outline" className="mt-2">
+                      <a
+                        href={`https://www.google.com/maps?q=${selectedPickup.location.coordinates[1]},${selectedPickup.location.coordinates[0]}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <MapPin className="mr-2 h-4 w-4" /> Open in Maps
+                      </a>
+                    </Button>
+                  </div>
+                )}
 
                 <div>
                   <Label className="text-muted-foreground">

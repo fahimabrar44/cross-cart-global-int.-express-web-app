@@ -57,7 +57,12 @@ export const GET = createAuthHandler(async ({ req }) => {
 
     if (search) {
       const rx = new RegExp(escapeRegex(search), "i");
-      query.$or = [{ name: rx }, { description: rx }, { unit: rx }];
+      query.$or = [
+        { name: rx },
+        { description: rx },
+        { unit: rx },
+        { hsCode: rx },
+      ];
     }
 
     const sort: Record<string, 1 | -1> = { [sortBy]: sortOrder };

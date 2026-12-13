@@ -3,6 +3,18 @@ import connectDB from "@/config/db";
 import { Notification } from "@/server/models/Notification.model";
 import { User } from "@/server/models/User.model";
 import { sendSms } from "@/server/services/smsService";
+import { emailService } from "@/services/emailService";
+
+export type NotificationCategory =
+  | "order"
+  | "account"
+  | "security"
+  | "system"
+  | "marketing"
+  | "payment"
+  | "pickup"
+  | "promotion"
+  | "announcement";
 
 export interface NotificationData {
   userId?: string;
@@ -12,13 +24,23 @@ export interface NotificationData {
   message: string;
   type: "info" | "success" | "warning" | "error" | "promo";
   priority?: "low" | "normal" | "high" | "urgent";
-  category: "order" | "account" | "security" | "system" | "marketing";
+  category: NotificationCategory;
   actionUrl?: string;
   actionText?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data?: Record<string, any>;
   channels?: ("email" | "sms" | "push" | "inapp")[];
   expiresAt?: Date;
+}
+
+function absoluteActionUrl(url?: string): string {
+  if (!url) return "";
+  if (/^https?:\/\//i.test(url)) return url;
+  const base = (process.env.PUBLIC_APP_URL || "https://www.crosscartglobal.com").replace(
+    /\/+$/,
+    ""
+  );
+  return `${base}${url.startsWith("/") ? url : `/${url}`}`;
 }
 
 export interface userQueryData{
@@ -67,16 +89,22 @@ export class NotificationService {
 
       const channels = notificationData.channels || ["inapp", "email"];
 
+      // The model stores a normalized enum; "promo" is rendered as an info
+      // notification so older clients keep working.
+      const storedType =
+        notificationData.type === "promo" ? "info" : notificationData.type;
+
       const notification = new Notification({
         userId: user._id,
         title: notificationData.title,
         message: notificationData.message,
-        type: notificationData.type,
+        type: storedType,
         priority: notificationData.priority || "normal",
         category: notificationData.category,
-        actionUrl: notificationData.actionUrl,
-        actionText: notificationData.actionText,
-        data: notificationData.data,
+        channels,
+        actionUrl: notificationData.actionUrl || "",
+        actionText: notificationData.actionText || "",
+        data: notificationData.data || {},
         sentAt: new Date(),
         expiresAt:
           notificationData.expiresAt ||
@@ -104,6 +132,27 @@ export class NotificationService {
           phone: user.phone,
           message: `${notificationData.title}: ${notificationData.message}`,
         }));
+      }
+
+      if (
+        channels.includes("email") &&
+        user.email &&
+        user.preferences?.notifications?.email !== false
+      ) {
+        deliveryPromises.push(
+          emailService.sendTransactionalEmail({
+            to: user.email,
+            subject: notificationData.title,
+            template: "notification",
+            data: {
+              name: user.name,
+              title: notificationData.title,
+              message: notificationData.message,
+              actionUrl: absoluteActionUrl(notificationData.actionUrl),
+              actionText: notificationData.actionText || "Open CrossCart",
+            },
+          })
+        );
       }
 
       await Promise.allSettled(deliveryPromises);
@@ -301,7 +350,7 @@ export class NotificationService {
           message: `Your order ${orderData.trackId} has been confirmed and will be picked up soon.`,
           type: "success" as const,
           category: "order" as const,
-          actionUrl: `/orders/${orderData.orderId}`,
+          actionUrl: "/dashboard/orders",
           actionText: "View Order",
           data: orderData,
         },
@@ -319,7 +368,7 @@ export class NotificationService {
           message: `Your package ${orderData.trackId} has been picked up.`,
           type: "success" as const,
           category: "order" as const,
-          actionUrl: `/track/${orderData.trackId}`,
+          actionUrl: `/ship-and-track/track-shipment?trackId=${orderData.trackId}`,
           actionText: "Track Package",
           data: orderData,
         },
@@ -353,7 +402,7 @@ export class NotificationService {
           message: `Your package ${orderData.trackId} has been delivered.`,
           type: "success" as const,
           category: "order" as const,
-          actionUrl: `/orders/${orderData.orderId}`,
+          actionUrl: "/dashboard/orders",
           actionText: "Leave Review",
           data: orderData,
         },
@@ -410,7 +459,7 @@ export class NotificationService {
         type: "warning" as const,
         category: "security" as const,
         priority: "high" as const,
-        actionUrl: "/account/security",
+        actionUrl: "/dashboard/settings",
         actionText: "Review Security",
         data: { timestamp: new Date() },
       },
@@ -420,7 +469,7 @@ export class NotificationService {
         type: "info" as const,
         category: "security" as const,
         priority: "high" as const,
-        actionUrl: "/support",
+        actionUrl: "/contact",
         actionText: "Contact Support",
         data: { timestamp: new Date() },
       },

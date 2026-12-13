@@ -11,6 +11,7 @@ import {
   fetchAndStoreTracking,
   logTrackSyncResult,
   sortHistoryByTime,
+  TRACK_STATUSES,
 } from "@/server/services/trackingService";
 import {
   detectCourier,
@@ -425,7 +426,7 @@ export async function GET(
   }
 }
 
-export const PUT = createModeratorHandler(async ({ req }) => {
+export const PUT = createModeratorHandler(async ({ req, user }) => {
   try {
     await connectDB();
 
@@ -438,24 +439,60 @@ export const PUT = createModeratorHandler(async ({ req }) => {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const body = (await req.json()) as any;
+    const status = String(body.currentStatus || body.status || "").trim();
 
-    if (!body.currentStatus) {
+    if (!status) {
       return errorResponse({ status: 400, message: "currentStatus is required", req });
+    }
+    if (!TRACK_STATUSES.includes(status as (typeof TRACK_STATUSES)[number])) {
+      return errorResponse({
+        status: 400,
+        message: `Invalid tracking status. Allowed: ${TRACK_STATUSES.join(", ")}`,
+        req,
+      });
     }
 
     const result = await updateTrackStatus({
       trackId: trackID,
-      status: body.currentStatus,
-      description: body.description || "",
-      location: body.location || { city: "", country: "" },
-      updatedBy: body.updatedBy || null,
+      status,
+      description:
+        typeof body.description === "string" ? body.description.slice(0, 1000) : "",
+      location: {
+        city:
+          typeof body.location?.city === "string"
+            ? body.location.city.slice(0, 120)
+            : "",
+        country:
+          typeof body.location?.country === "string"
+            ? body.location.country.slice(0, 120)
+            : "",
+      },
+      updatedBy: user?.id || null,
       estimatedDelivery: body.estimatedDelivery,
       timestamp: body.timestamp,
     });
 
     if (!result) return errorResponse({ status: 404, message: "Track not found", req });
 
-    return successResponse({ status: 200, message: "Track updated successfully", data: result.track, req });
+    // Re-read with the populated order so clients get the latest route/status.
+    const fresh = await Track.findOne({ trackId: trackID })
+      .populate({
+        path: "order",
+        populate: [
+          { path: "parcel.from" },
+          { path: "parcel.to" },
+          { path: "parcel.sender.address.country" },
+          { path: "parcel.receiver.address.country" },
+        ],
+      })
+      .lean();
+
+    return successResponse({
+      status: 200,
+      message: "Track updated successfully",
+      data: fresh || result.track,
+      req,
+    });
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : "Failed to update track";
     return errorResponse({ status: 500, message: msg, error, req });

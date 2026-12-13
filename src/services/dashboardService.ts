@@ -350,6 +350,11 @@ export class PickupService {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static async patchPickup(pickupId: string, data: any): Promise<ApiResponse<any>> {
+    return apiService.patch(`/pickups/${pickupId}`, data);
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   static async deletePickup(pickupId: string): Promise<ApiResponse<any>> {
     return apiService.delete(`/pickups/${pickupId}`);
   }

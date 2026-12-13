@@ -122,3 +122,35 @@ Native apps do not need CORS. If you preview the mobile app in a browser, add
 that origin to `CORS_ALLOWED_ORIGINS`. Local Expo web origins
 (`http://localhost:8081`, `http://localhost:19006`) are allowed automatically
 in development.
+
+## Operations
+
+### Pickup workflow
+
+`PATCH /api/v1/pickups/:id` supports an explicit action workflow:
+
+- `assign` / `unassign` a moderator or admin
+- `status` for `scheduled`, `in-progress`, `failed` or `cancelled`
+- `complete` with optional cost and package details
+- `cancel` by the customer while pending/scheduled
+- `update` for date, time slot, notes, cost or package details
+
+Pickups store an optional GeoJSON point (`location`), reverse-geocoded
+`locationLabel`, `assignedBy`/`assignedAt`, a status audit trail and
+`completedAt`. Creating, assigning and completing a pickup sends customer and
+staff notifications.
+
+### Tracking updates
+
+`PUT /api/v1/tracks/:trackId` validates against the canonical status list,
+appends a timestamped timeline entry, mirrors the matching order status and
+notifies the sender/receiver. Carrier syncs and manual updates share the same
+notification path.
+
+### Notifications
+
+The Notification schema now persists priority, action URLs, data payloads,
+channels (including push), category values such as `pickup` and `promotion`,
+and 30-day expiry. In-app notifications are emitted for order creation, order
+status changes, pickup assignment/status changes and tracking events. Email
+delivery follows each user’s notification preferences.

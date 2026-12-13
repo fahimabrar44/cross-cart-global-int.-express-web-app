@@ -166,7 +166,8 @@ export async function syncOrderToTrack(input: {
     track = new Track({ order: input.orderId, trackId: order.trackId });
   }
 
-  const changed = track.currentStatus !== trackStatus;
+  const previousStatus = track.currentStatus;
+  const changed = previousStatus !== trackStatus;
   track.currentStatus = trackStatus;
   if (changed) {
     appendHistory(track, {
@@ -177,6 +178,12 @@ export async function syncOrderToTrack(input: {
     });
   }
   await track.save();
+
+  if (changed) {
+    notifyTrackUpdate(track, previousStatus).catch((error) =>
+      console.error("Order status notification failed:", error)
+    );
+  }
 }
 
 /**
@@ -194,6 +201,7 @@ export async function updateTrackStatus(input: {
   const track = await Track.findOne({ trackId: input.trackId });
   if (!track) return null;
 
+  const previousStatus = track.currentStatus;
   const statusChanged = track.currentStatus !== input.status;
   track.currentStatus = input.status;
 
@@ -235,6 +243,13 @@ export async function updateTrackStatus(input: {
       await order.save();
       orderUpdated = true;
     }
+  }
+
+  // A manual admin update must notify the customer just like a carrier sync.
+  if (statusChanged || hasDetail) {
+    notifyTrackUpdate(track, previousStatus).catch((error) =>
+      console.error("Manual tracking notification failed:", error)
+    );
   }
 
   return { track, orderUpdated };
@@ -396,7 +411,7 @@ async function notifyTrackUpdate(
         type: r.type,
         category: "order",
         priority: isDelivered ? "high" : "normal",
-        actionUrl: `/tracking/${track.trackId}`,
+        actionUrl: `/ship-and-track/track-shipment?trackId=${track.trackId}`,
         actionText: "View tracking",
         channels: isDelivered ? ["inapp", "sms", "email"] : ["inapp", "email"],
         data: { trackId: track.trackId, status: track.currentStatus, previousStatus },

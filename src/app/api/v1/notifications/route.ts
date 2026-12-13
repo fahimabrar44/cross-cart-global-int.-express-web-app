@@ -115,12 +115,44 @@ export const POST = createAuthHandler(async ({ req, user }) => {
       });
     }
 
+    const allowedTypes = ["info", "success", "warning", "error", "promo"];
+    const allowedCategories = [
+      "account",
+      "order",
+      "payment",
+      "pickup",
+      "system",
+      "security",
+      "promotion",
+      "announcement",
+      "marketing",
+    ];
+    const allowedChannels = ["email", "sms", "inapp", "push"];
+
+    const rawChannels = Array.isArray(body.channels)
+      ? body.channels.filter((channel: string) => allowedChannels.includes(channel))
+      : ["inapp"];
+
     const content = {
-      title: body.title,
-      message: body.message,
-      type: body.type || "info",
-      category: body.category || "system",
-      channels: body.channels || ["inapp"],
+      title: String(body.title).trim().slice(0, 200),
+      message: String(body.message).trim().slice(0, 2000),
+      type: allowedTypes.includes(body.type)
+        ? body.type === "promo"
+          ? "info"
+          : body.type
+        : "info",
+      category: allowedCategories.includes(body.category)
+        ? body.category
+        : "system",
+      channels: rawChannels.length > 0 ? rawChannels : ["inapp"],
+      priority: ["low", "normal", "high", "urgent"].includes(body.priority)
+        ? body.priority
+        : "normal",
+      actionUrl: typeof body.actionUrl === "string" ? body.actionUrl.slice(0, 500) : "",
+      actionText: typeof body.actionText === "string" ? body.actionText.slice(0, 80) : "",
+      data: body.data && typeof body.data === "object" ? body.data : {},
+      sentAt: new Date(),
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     };
 
     // Broadcast to every active normal user (admin-only).
