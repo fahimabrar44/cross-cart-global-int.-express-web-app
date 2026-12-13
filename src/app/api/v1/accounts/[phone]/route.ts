@@ -3,6 +3,7 @@ import { User } from "@/server/models/User.model";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/middleware/auth";
 import { errorResponse, successResponse } from "@/server/common/response";
+import { notificationService } from "@/services/notificationService";
 import bcrypt from "bcryptjs";
 
 interface UpdateUserBody {
@@ -229,6 +230,44 @@ export async function PUT(
       return errorResponse({ status: 404, message: "User not found", req });
     }
 
+    // Personal account activity belongs in that user's own inbox - never in
+    // another customer's feed. Delivery failures must not fail the update.
+    const changedProfile =
+      body.name !== undefined ||
+      body.email !== undefined ||
+      body.avatar !== undefined ||
+      body.preferences !== undefined;
+    const changedAccess =
+      isAdmin &&
+      !isSelf &&
+      (body.role !== undefined ||
+        body.isActive !== undefined ||
+        body.isVerified !== undefined);
+
+    if (changedProfile || changedAccess) {
+      await notificationService
+        .sendNotification({
+          userId: String((updatedUser as { _id?: unknown })._id),
+          title: changedAccess ? "Account Access Updated" : "Profile Updated",
+          message: changedAccess
+            ? "Your CrossCart account access was updated by our team."
+            : "Your profile details were updated successfully.",
+          type: "info",
+          category: "account",
+          priority: changedAccess ? "high" : "normal",
+          channels: ["inapp"],
+          actionUrl: "/dashboard/settings",
+          actionText: "Review account",
+          data: {
+            updatedBy: isSelf ? "self" : "staff",
+            fields: Object.keys(update),
+          },
+        })
+        .catch((error) => {
+          console.error("Profile notification error:", error);
+        });
+    }
+
     return successResponse({ status: 200, message: "User updated successfully", data: updatedUser, req });
 
   } catch (error) {
@@ -320,6 +359,26 @@ export async function PATCH(
 
     if (!updatedUser) {
       return errorResponse({ status: 404, message: "User not found", req });
+    }
+
+    const changedFields = Object.keys(update);
+    if (changedFields.length > 0) {
+      await notificationService
+        .sendNotification({
+          userId: String((updatedUser as { _id?: unknown })._id),
+          title: "Account Updated",
+          message: "Your CrossCart account details were updated by our team.",
+          type: "info",
+          category: "account",
+          priority: "normal",
+          channels: ["inapp"],
+          actionUrl: "/dashboard/settings",
+          actionText: "Review account",
+          data: { fields: changedFields, updatedBy: "staff" },
+        })
+        .catch((error) => {
+          console.error("Account update notification error:", error);
+        });
     }
 
     return successResponse({ status: 200, message: "User updated successfully", data: updatedUser, req });

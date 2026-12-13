@@ -43,9 +43,9 @@ export default function DashboardShell({
     return () => query.removeEventListener("change", apply);
   }, []);
 
-  // Load the real unread count for the signed-in viewer. The API scopes the
-  // list by role, so users see their own count while admins/moderators see the
-  // whole system's unread count.
+  // Load the real unread count for the signed-in viewer. Notifications are
+  // personal for every role; only the notifications management page requests
+  // the system-wide administrative view.
   const loadUnreadCount = useCallback(async () => {
     if (!user) {
       setUnreadCount(0);

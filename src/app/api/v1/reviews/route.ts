@@ -53,7 +53,13 @@ export async function GET(req: NextRequest) {
       const query: any = {};
 
       if (q.user && Types.ObjectId.isValid(q.user)) query.user = new Types.ObjectId(q.user);
-      if (q.status) query.status = q.status;
+      // Moderation states are internal. Public callers only see approved
+      // reviews, regardless of the status query parameter they send.
+      if (isInternal) {
+        if (q.status) query.status = q.status;
+      } else {
+        query.status = "approved";
+      }
       if (q.rating) query.rating = Number(q.rating);
       if (q.search) query.$or = [{ comment: { $regex: q.search, $options: "i" } }];
 

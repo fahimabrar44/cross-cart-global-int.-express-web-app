@@ -154,5 +154,15 @@ notification path.
 The Notification schema now persists priority, action URLs, data payloads,
 channels (including push), category values such as `pickup` and `promotion`,
 and 30-day expiry. In-app notifications are emitted for order creation, order
-status changes, pickup assignment/status changes and tracking events. Email
-delivery follows each user’s notification preferences.
+status changes, pickup assignment/status changes, profile updates and tracking
+events. Email delivery follows each user’s notification preferences.
+
+Inboxes are personal for every role, including admins and moderators. The
+notifications API scopes results to the authenticated user by default; only the
+dashboard management page requests the system-wide view with `scope=all`.
+API request telemetry is logged separately and is never written to a customer
+inbox.
+
+Coupon management returns paused and expired codes only to staff; public
+callers receive active codes only. Rider records require staff authentication,
+and public review queries only expose approved reviews.

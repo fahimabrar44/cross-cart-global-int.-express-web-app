@@ -3,6 +3,7 @@ import connectDB from "@/config/db";
 import { Coupon } from "@/server/models/Coupon.model";
 import { successResponse, errorResponse } from "@/server/common/response";
 import { createModeratorHandler } from "@/server/common/apiWrapper";
+import { AuthMiddleware } from "@/middleware/auth";
 
 type GetQuery = {
   isActive?: string;
@@ -18,15 +19,25 @@ export async function GET(req: NextRequest) {
 
     const url = new URL(req.url);
     const q: GetQuery = Object.fromEntries(url.searchParams.entries());
-    const isPublic = !q.isActive || q.isActive === "true";
+
+    // Staff can see paused/expired codes from the management screen. Public
+    // callers only ever receive currently active coupons.
+    const authResult = await AuthMiddleware.authenticate(req);
+    const isStaff = ["super_admin", "admin", "moderator"].includes(
+      authResult.user?.role || ""
+    );
 
     const page = Math.max(1, parseInt(q.page || "1", 10));
     const limit = Math.max(1, Math.min(200, parseInt(q.limit || "50", 10)));
     const skip = (page - 1) * limit;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const query: any = { ...(isPublic ? { isActive: true } : {}) };
-    if (q.isActive !== undefined && !isPublic) query.isActive = q.isActive === "true";
+    const query: any = {};
+    if (!isStaff) {
+      query.isActive = true;
+    } else if (q.isActive !== undefined) {
+      query.isActive = q.isActive === "true";
+    }
     if (q.appliesTo) query.appliesTo = q.appliesTo;
     if (q.search) {
       const s = q.search.trim();

@@ -281,6 +281,7 @@ export class NotificationService {
     type?: string;
     category?: string;
     user?: string;
+    scope?: "all";
     search?: string;
     sortBy?: string;
     sortOrder?: string;

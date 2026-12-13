@@ -174,6 +174,7 @@ export default function NotificationsPage() {
       setLoading(true);
       const response = await NotificationService.getNotifications({
         limit: 200,
+        scope: "all",
         sortBy: "createdAt",
         sortOrder: "desc",
       });

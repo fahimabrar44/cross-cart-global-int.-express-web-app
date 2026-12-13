@@ -7,6 +7,7 @@ import { Types } from "mongoose";
 
 type GetQuery = {
   user?: string;
+  scope?: string;
   read?: string;
   page?: string;
   limit?: string;
@@ -36,14 +37,27 @@ export const GET = createAuthHandler(async ({ req, user }) => {
 
     const isStaff = ["super_admin", "admin", "moderator"].includes(user?.role || "");
 
-    // Role-based filtering: regular users only ever see their own
-    // notifications. Admin/moderator see every notification in the system and
-    // may optionally narrow the list to a single recipient.
-    if (!isStaff) {
+    // The inbox is personal by default - for customers and staff alike. The
+    // dashboard can explicitly request the administrative system-wide view
+    // with `scope=all`, but the mobile app never does.
+    const canViewAll = isStaff && q.scope === "all";
+    if (canViewAll) {
+      if (q.user && Types.ObjectId.isValid(q.user)) {
+        query.userId = new Types.ObjectId(q.user);
+      }
+    } else {
       query.userId = new Types.ObjectId(user.id);
-    } else if (q.user && Types.ObjectId.isValid(q.user)) {
-      query.userId = new Types.ObjectId(q.user);
     }
+
+    // Legacy API-activity notifications were written with both endpoint and
+    // requestId in `data`. Hide those operational rows from every inbox so
+    // users only see real shipment, pickup, account and service events.
+    query.$nor = [
+      {
+        "data.endpoint": { $exists: true },
+        "data.requestId": { $exists: true },
+      },
+    ];
 
     // Additional filters
     if (q.read !== undefined) query.isRead = q.read === "true";

@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server";
 import connectDB from "@/config/db";
 import { Rider } from "@/server/models/Rider.model";
 import { successResponse, errorResponse } from "@/server/common/response";
@@ -11,7 +10,7 @@ type GetQuery = {
   limit?: string;
 };
 
-export async function GET(req: NextRequest) {
+export const GET = createModeratorHandler(async ({ req }) => {
   try {
     await connectDB();
 
@@ -52,7 +51,7 @@ export async function GET(req: NextRequest) {
     const msg = error instanceof Error ? error.message : "Failed to fetch riders";
     return errorResponse({ status: 500, message: msg, error, req });
   }
-}
+});
 
 export const POST = createModeratorHandler(async ({ req }) => {
   try {

@@ -55,12 +55,12 @@ export class ApiNotificationMiddleware {
         requestId: response.requestId,
       };
 
-      // Send notifications based on activity type and importance
-      await Promise.allSettled([
-        this.sendActivityNotification(activityData),
-        this.sendActivityEmail(activityData),
-        this.logApiActivity(activityData),
-      ]);
+      // API requests are operational telemetry, not customer notifications.
+      // Creating an inbox item for every request flooded users with generic
+      // "API Activity" rows and duplicated the real order/pickup updates.
+      // Keep structured request logging only; product events are notified by
+      // their dedicated services.
+      await Promise.allSettled([this.logApiActivity(activityData)]);
     } catch (error) {
       console.error("API Notification Error:", error);
       // Don't throw error to avoid breaking API response
