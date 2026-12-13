@@ -1,4 +1,4 @@
-import { createPublicHandler } from "@/server/common/apiWrapper";
+import { createApiHandler } from "@/server/common/apiWrapper";
 import { successResponse } from "@/server/common/response";
 
 /**
@@ -7,8 +7,9 @@ import { successResponse } from "@/server/common/response";
  * Public, cacheable branding and support configuration for the mobile app.
  * Values can be overridden per environment without shipping a new build.
  */
-export const GET = createPublicHandler(async ({ req }) => {
-  return successResponse({
+export const GET = createApiHandler(
+  async ({ req }) => {
+  const response = successResponse({
     status: 200,
     message: "Mobile configuration fetched",
     data: {
@@ -40,4 +41,11 @@ export const GET = createPublicHandler(async ({ req }) => {
     meta: { cacheSeconds: 300 },
     req,
   });
-});
+  response.headers.set(
+    "Cache-Control",
+    "public, s-maxage=300, stale-while-revalidate=600"
+  );
+  return response;
+  },
+  { notifyActivity: false }
+);
