@@ -19,8 +19,8 @@ export const GET = createApiHandler(
       supportEmail:
         process.env.SUPPORT_EMAIL ||
         process.env.EMAIL_USER ||
-        "support@crosscartglobal.com",
-      supportPhone: process.env.SUPPORT_PHONE || "+1 (000) 000-0000",
+        "cross.cart.bd@gmail.com",
+      supportPhone: process.env.SUPPORT_PHONE || "+8801811107751",
       currency: "USD",
       weightUnit: "kg",
       minimumSupportedVersion: "1.0.0",
