@@ -35,7 +35,8 @@ const EXPO_WEB_ORIGINS = [
 const allowedOrigins = [...configuredAllowedOrigins, ...EXPO_WEB_ORIGINS];
 
 const ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
-const ALLOWED_HEADERS = "Content-Type, Authorization, X-Requested-With";
+const ALLOWED_HEADERS =
+  "Accept, Content-Type, Authorization, X-Requested-With, X-Client-Platform, X-App-Version";
 
 function corsHeaders(origin: string | null): Record<string, string> {
   if (!origin) return {};
