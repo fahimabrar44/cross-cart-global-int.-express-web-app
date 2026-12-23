@@ -1,17 +1,17 @@
-﻿import PwaRegister from "@/components/PWA/PwaRegister";
-import UserTracker from "@/components/tracking/UserTracker";
+﻿import ActivityTracker from "@/components/Analytics/ActivityTracker";
 import ClarityAnalytics from "@/components/Analytics/Clarity";
+import CookieConsent from "@/components/Analytics/CookieConsent";
 import GoogleAnalytics from "@/components/Analytics/GoogleAnalytics";
 import MarketingPixels from "@/components/Analytics/MarketingPixels";
-import CookieConsent from "@/components/Analytics/CookieConsent";
-import ActivityTracker from "@/components/Analytics/ActivityTracker";
+import PwaRegister from "@/components/PWA/PwaRegister";
+import UserTracker from "@/components/tracking/UserTracker";
 import { AuthProvider } from "@/hooks/AuthContext";
 import SiteLayout from "@/utilities/SiteLayout";
-import Script from "next/script";
-import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 
 // Self-hosted variable fonts. Fetching Google Fonts at build time made Vercel
@@ -367,7 +367,7 @@ To become a leading international courier company, connecting Bangladesh seamles
         alt: "Cross Cart Global International Express – International Courier Solutions",
         type: "image/jpeg",
       },
-            {
+      {
         url: "/logo.png",
         width: 1200,
         height: 630,
@@ -427,7 +427,7 @@ To become a leading international courier company, connecting Bangladesh seamles
         height: 630,
         alt: "Cross Cart Global - Comprehensive Shipping Solutions",
       },
-    ], 
+    ],
     locale: "en_US",
     type: "website",
   },
@@ -459,7 +459,10 @@ Today, Cross Cart Global International Express continues to grow — but our fou
 
 
 To become a leading international courier company, connecting Bangladesh seamlessly with the world while providing reliable, affordable, and customer-focused shipping solutions.`,
-    images: ["/full-logo.png", "/logo.png",  "/cover-1.png",
+    images: [
+      "/full-logo.png",
+      "/logo.png",
+      "/cover-1.png",
       "/cover-2.png",
       "/cover-3.png",
       "/cover-4.png",
@@ -467,8 +470,8 @@ To become a leading international courier company, connecting Bangladesh seamles
       "/cover-6.png",
       "/cover-7.png",
       "/cover-8.png",
-      "/cover-9.png",],
-    
+      "/cover-9.png",
+    ],
   },
   icons: {
     icon: [
@@ -489,7 +492,6 @@ To become a leading international courier company, connecting Bangladesh seamles
     "google-adsense-account": "ca-pub-3062190244275306",
   },
 };
-
 
 const organizationSchema = {
   "@context": "https://www.crosscartglobal.com",
@@ -524,7 +526,8 @@ const websiteSchema = {
   url: "https://www.crosscartglobal.com",
   potentialAction: {
     "@type": "SearchAction",
-    target: "https://www.crosscartglobal.com/track?search_term_string={search_term_string}",
+    target:
+      "https://www.crosscartglobal.com/track?search_term_string={search_term_string}",
     "query-input": "required name=search_term_string",
   },
 };
@@ -541,7 +544,7 @@ const localBusinessSchema = {
   image: [
     "https://www.crosscartglobal.com/full-logo.png",
     "https://www.crosscartglobal.com/cover-1.png",
-    "https://www.crosscartglobal.com/cover-2.png"
+    "https://www.crosscartglobal.com/cover-2.png",
   ],
 
   description:
@@ -553,16 +556,17 @@ const localBusinessSchema = {
 
   address: {
     "@type": "PostalAddress",
-    streetAddress:"Warehouse No.1, Behind Sena Kalyan Sangstha (SKS Tower), Mohakhali DOHS",
+    streetAddress:
+      "Warehouse No.1, Behind Sena Kalyan Sangstha (SKS Tower), Mohakhali DOHS",
     addressLocality: "Dhaka",
     postalCode: "1206",
-    addressCountry: "BD"
+    addressCountry: "BD",
   },
 
   geo: {
     "@type": "GeoCoordinates",
     latitude: 23.7806,
-    longitude: 90.4070
+    longitude: 90.407,
   },
 
   areaServed: [
@@ -571,7 +575,7 @@ const localBusinessSchema = {
     { "@type": "Country", name: "United States" },
     { "@type": "Country", name: "Canada" },
     { "@type": "Country", name: "United Arab Emirates" },
-    { "@type": "Country", name: "Malaysia" }
+    { "@type": "Country", name: "Malaysia" },
   ],
 
   serviceType: [
@@ -582,7 +586,7 @@ const localBusinessSchema = {
     "eCommerce Logistics",
     "Freight Forwarding",
     "Customs Clearance",
-    "Door to Door Delivery"
+    "Door to Door Delivery",
   ],
 
   openingHoursSpecification: [
@@ -595,11 +599,11 @@ const localBusinessSchema = {
         "Tuesday",
         "Wednesday",
         "Thursday",
-        "Friday"
+        "Friday",
       ],
       opens: "09:00",
-      closes: "22:00"
-    }
+      closes: "22:00",
+    },
   ],
 
   sameAs: [
@@ -610,7 +614,7 @@ const localBusinessSchema = {
     "https://www.linkedin.com/company/cross-cart-global",
     "https://twitter.com/crosscartglobal",
     "https://www.youtube.com/@crosscartglobal",
-    "https://www.tiktok.com/@crosscartglobal"
+    "https://www.tiktok.com/@crosscartglobal",
   ],
 
   contactPoint: [
@@ -619,8 +623,8 @@ const localBusinessSchema = {
       telephone: "+8801811107751",
       contactType: "customer service",
       areaServed: "BD",
-      availableLanguage: ["English", "Bengali"]
-    }
+      availableLanguage: ["English", "Bengali"],
+    },
   ],
 
   hasOfferCatalog: {
@@ -631,39 +635,37 @@ const localBusinessSchema = {
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",
-          name: "International Parcel Delivery"
-        }
+          name: "International Parcel Delivery",
+        },
       },
       {
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",
-          name: "Air Freight Shipping"
-        }
+          name: "Air Freight Shipping",
+        },
       },
       {
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",
-          name: "Sea Freight Shipping"
-        }
+          name: "Sea Freight Shipping",
+        },
       },
       {
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",
-          name: "eCommerce Fulfillment"
-        }
-      }
-    ]
+          name: "eCommerce Fulfillment",
+        },
+      },
+    ],
   },
 
   parentOrganization: {
-    "@id": "https://www.crosscartglobal.com/#organization"
-  }
+    "@id": "https://www.crosscartglobal.com/#organization",
+  },
 };
-
-
 
 export default function RootLayout({
   children,
@@ -673,16 +675,46 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable}`}>
       <body>
-        <AuthProvider>
-          <SiteLayout>{children}</SiteLayout>
-          <UserTracker />
-          <ClarityAnalytics />
-          <GoogleAnalytics />
-          <MarketingPixels />
-          <CookieConsent />
-          <ActivityTracker />
-        </AuthProvider>
-        <PwaRegister />
+        {/* Structured data (JSON-LD) for SEO */}
+        <Script
+          id="organization-schema"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationSchema),
+          }}
+        />
+        <Script
+          id="website-schema"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        />
+        <Script
+          id="local-business-schema"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessSchema),
+          }}
+        />
+
+        {/* noscript fallbacks */}
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-TDP9QDWF"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element -- Meta pixel noscript fallback requires a plain img */}
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src="https://www.facebook.com/tr?id=26093014930391502&ev=PageView&noscript=1"
+            alt=""
+          />
+        </noscript>
 
         {/* Google Tag Manager — deferred so it doesn't compete with LCP */}
         <Script id="gtm-script" strategy="lazyOnload">
@@ -715,6 +747,19 @@ export default function RootLayout({
           `}
         </Script>
 
+        <Analytics />
+        <SpeedInsights />
+        <AuthProvider>
+          <UserTracker />
+          <ClarityAnalytics />
+          <GoogleAnalytics />
+          <MarketingPixels />
+          <CookieConsent />
+          <ActivityTracker />
+          <SiteLayout>{children}</SiteLayout>
+        </AuthProvider>
+        <PwaRegister />
+
         {/* Microsoft Clarity */}
         {/* <Script
           id="microsoft-clarity"
@@ -729,46 +774,6 @@ export default function RootLayout({
             `,
           }}
         /> */}
-
-        {/* Structured data (JSON-LD) for SEO */}
-        <Script
-          id="organization-schema"
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-        />
-        <Script
-          id="website-schema"
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-        />
-        <Script
-          id="local-business-schema"
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
-        />
-
-        {/* noscript fallbacks */}
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-TDP9QDWF"
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
-        </noscript>
-        <noscript>
-          {/* eslint-disable-next-line @next/next/no-img-element -- Meta pixel noscript fallback requires a plain img */}
-          <img
-            height="1"
-            width="1"
-            style={{ display: "none" }}
-            src="https://www.facebook.com/tr?id=26093014930391502&ev=PageView&noscript=1"
-            alt=""
-          />
-        </noscript>
-
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );
