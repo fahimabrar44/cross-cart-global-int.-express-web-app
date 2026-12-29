@@ -491,7 +491,7 @@ export default function ZonesPage() {
                 {Array.isArray(selectedZone.countries) &&
                 selectedZone.countries.length > 0 ? (
                   <div className="rounded-lg border divide-y">
-                    {selectedZone.countries.map((country: any) => (
+                    {selectedZone.countries.map((country) => (
                       <div
                         key={country._id}
                         className="flex items-center justify-between gap-3 p-3"
@@ -502,8 +502,8 @@ export default function ZonesPage() {
                           </p>
                           <p className="text-xs text-muted-foreground font-mono">
                             {country.code ||
-                              country.iso2 ||
-                              country.iso3 ||
+                              country?.iso2 ||
+                              country?.iso3 ||
                               "N/A"}
                           </p>
                         </div>
@@ -534,9 +534,9 @@ export default function ZonesPage() {
                   <div className="flex justify-between gap-3">
                     <span className="text-muted-foreground">Created At</span>
                     <span className="font-medium">
-                      {(selectedZone as any).createdAt
+                      {(selectedZone)?.createdAt
                         ? new Date(
-                            (selectedZone as any).createdAt,
+                            (selectedZone)?.createdAt,
                           ).toLocaleString()
                         : "N/A"}
                     </span>
@@ -547,9 +547,9 @@ export default function ZonesPage() {
                   <div className="flex justify-between gap-3">
                     <span className="text-muted-foreground">Updated At</span>
                     <span className="font-medium">
-                      {(selectedZone as any).updatedAt
+                      {(selectedZone)?.updatedAt
                         ? new Date(
-                            (selectedZone as any).updatedAt,
+                            (selectedZone)?.updatedAt,
                           ).toLocaleString()
                         : "N/A"}
                     </span>
