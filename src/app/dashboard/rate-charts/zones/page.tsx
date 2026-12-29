@@ -1,7 +1,5 @@
 "use client";
 
-import { createZoneColumns } from "@/components/zones/ZoneColumns";
-import { ZoneForm } from "@/components/zones/ZoneForm";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,6 +26,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { createZoneColumns } from "@/components/zones/ZoneColumns";
+import { ZoneForm } from "@/components/zones/ZoneForm";
 import { useAuth } from "@/hooks/AuthContext";
 import { ZoneFilters, zoneService } from "@/services/zoneService";
 import { Zone } from "@/types";
@@ -68,7 +68,9 @@ export default function ZonesPage() {
       const response = await zoneService.getZones(filters);
 
       if (response.status == 200 && response.data) {
-        setZones(Array.isArray(response.data) ? response.data : [response.data]);
+        setZones(
+          Array.isArray(response.data) ? response.data : [response.data],
+        );
         if (response.meta) {
           setPagination({
             page: response.meta.page || 1,
@@ -154,10 +156,15 @@ export default function ZonesPage() {
 
   const handleToggleStatus = async (zone: Zone) => {
     try {
-      const response = await zoneService.toggleZoneStatus(zone._id, !zone.isActive);
+      const response = await zoneService.toggleZoneStatus(
+        zone._id,
+        !zone.isActive,
+      );
 
       if (response.status == 200) {
-        toast.success(`Zone ${!zone.isActive ? "activated" : "deactivated"} successfully`);
+        toast.success(
+          `Zone ${!zone.isActive ? "activated" : "deactivated"} successfully`,
+        );
         loadZones();
       }
     } catch (error) {
@@ -200,7 +207,7 @@ export default function ZonesPage() {
   const activeCount = zones.filter((z) => z.isActive).length;
   const totalCountryLinks = zones.reduce(
     (sum, z) => sum + (Array.isArray(z.countryIds) ? z.countryIds.length : 0),
-    0
+    0,
   );
 
   const columns = createZoneColumns({
@@ -254,7 +261,10 @@ export default function ZonesPage() {
               <Globe2 className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600" data-testid="active-zones">
+              <div
+                className="text-2xl font-bold text-green-600"
+                data-testid="active-zones"
+              >
                 {activeCount}
               </div>
               <p className="text-xs text-muted-foreground">
@@ -271,7 +281,10 @@ export default function ZonesPage() {
               <MapPinned className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold" data-testid="total-country-links">
+              <div
+                className="text-2xl font-bold"
+                data-testid="total-country-links"
+              >
                 {totalCountryLinks}
               </div>
               <p className="text-xs text-muted-foreground">
@@ -299,11 +312,13 @@ export default function ZonesPage() {
             onSearch={handleSearch}
             onRefresh={handleRefresh}
             onCreateNew={
-              (["super_admin", "admin", "moderator"].includes(user.role))
+              ["super_admin", "admin", "moderator"].includes(user.role)
                 ? () => setIsCreateModalOpen(true)
                 : undefined
             }
-            showCreateNew={(["super_admin", "admin", "moderator"].includes(user.role))}
+            showCreateNew={["super_admin", "admin", "moderator"].includes(
+              user.role,
+            )}
             createNewLabel="Add Zone"
             emptyMessage="No zones found"
             pagination={{
@@ -359,59 +374,188 @@ export default function ZonesPage() {
 
       {/* View Zone Modal */}
       <Dialog open={isViewModalOpen} onOpenChange={setIsViewModalOpen}>
-        <DialogContent className="w-full max-w-2xl">
+        <DialogContent className="w-full max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Zone Details</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <Globe2 className="h-5 w-5 text-primary" />
+              Zone Details
+            </DialogTitle>
+            <DialogDescription>
+              Complete information about this shipping zone.
+            </DialogDescription>
           </DialogHeader>
+
           {selectedZone && (
             <div className="space-y-6">
-              <div className="flex items-center space-x-4">
-                <Globe2 className="h-8 w-8 text-primary" />
-                <div>
-                  <h3 className="text-xl font-semibold">{selectedZone.name}</h3>
-                  {selectedZone.code && (
-                    <p className="text-muted-foreground">
-                      Zone Code: {selectedZone.code}
-                    </p>
-                  )}
-                </div>
-              </div>
+              {/* Zone Overview */}
+              <div className="rounded-lg border p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-lg bg-primary/10 p-3">
+                      <Globe2 className="h-7 w-7 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold">{selectedZone.name}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Code: {selectedZone.code || "N/A"}
+                      </p>
+                    </div>
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <h4 className="font-semibold">Status</h4>
                   <Badge
                     variant={selectedZone.isActive ? "default" : "secondary"}
+                    className="w-fit"
                   >
                     {selectedZone.isActive ? "Active" : "Inactive"}
                   </Badge>
                 </div>
-                <div>
-                  <h4 className="font-semibold">Countries</h4>
-                  <p>
-                    {Array.isArray(selectedZone.countries)
-                      ? selectedZone.countries.length
-                      : Array.isArray(selectedZone.countryIds)
-                      ? selectedZone.countryIds.length
-                      : 0}{" "}
-                    countries
-                  </p>
+              </div>
+
+              {/* Basic Information */}
+              <div>
+                <h4 className="font-semibold text-base mb-3">
+                  Basic Information
+                </h4>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="rounded-lg border p-3">
+                    <p className="text-xs text-muted-foreground">Zone Name</p>
+                    <p className="font-medium mt-1">
+                      {selectedZone.name || "N/A"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border p-3">
+                    <p className="text-xs text-muted-foreground">Zone Code</p>
+                    <p className="font-medium mt-1">
+                      {selectedZone.code || "N/A"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border p-3">
+                    <p className="text-xs text-muted-foreground">Status</p>
+                    <p className="font-medium mt-1">
+                      {selectedZone.isActive ? "Active" : "Inactive"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border p-3">
+                    <p className="text-xs text-muted-foreground">Zone ID</p>
+                    <p className="font-mono text-sm break-all mt-1">
+                      {selectedZone._id}
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {Array.isArray(selectedZone.countries) &&
-                selectedZone.countries.length > 0 && (
-                  <div>
-                    <h4 className="font-semibold mb-2">Country List</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedZone.countries.map((c) => (
-                        <Badge key={c._id} variant="secondary">
-                          {c.name}
+              {/* Country Statistics */}
+              <div>
+                <h4 className="font-semibold text-base mb-3">
+                  Country Statistics
+                </h4>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-lg border p-4">
+                    <p className="text-sm text-muted-foreground">
+                      Total Countries
+                    </p>
+                    <p className="text-2xl font-bold mt-1">
+                      {Array.isArray(selectedZone.countries)
+                        ? selectedZone.countries.length
+                        : Array.isArray(selectedZone.countryIds)
+                          ? selectedZone.countryIds.length
+                          : 0}
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border p-4">
+                    <p className="text-sm text-muted-foreground">Zone Status</p>
+                    <p className="text-2xl font-bold mt-1">
+                      {selectedZone.isActive ? "Active" : "Inactive"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Country List */}
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="font-semibold text-base">
+                    Assigned Countries
+                  </h4>
+                  <Badge variant="outline">
+                    {selectedZone.countries?.length || 0} Countries
+                  </Badge>
+                </div>
+
+                {Array.isArray(selectedZone.countries) &&
+                selectedZone.countries.length > 0 ? (
+                  <div className="rounded-lg border divide-y">
+                    {selectedZone.countries.map((country: any) => (
+                      <div
+                        key={country._id}
+                        className="flex items-center justify-between gap-3 p-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium">
+                            {country.name || "Unknown Country"}
+                          </p>
+                          <p className="text-xs text-muted-foreground font-mono">
+                            {country.code ||
+                              country.iso2 ||
+                              country.iso3 ||
+                              "N/A"}
+                          </p>
+                        </div>
+
+                        <Badge variant="secondary">
+                          {country.isActive ? "Active" : "Inactive"}
                         </Badge>
-                      ))}
-                    </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-lg border border-dashed p-6 text-center">
+                    <MapPinned className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                    <p className="text-sm text-muted-foreground">
+                      No country details available.
+                    </p>
                   </div>
                 )}
+              </div>
+
+              {/* Additional Information */}
+              <div>
+                <h4 className="font-semibold text-base mb-3">
+                  Additional Information
+                </h4>
+
+                <div className="rounded-lg border p-3 space-y-2 text-sm">
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">Created At</span>
+                    <span className="font-medium">
+                      {(selectedZone as any).createdAt
+                        ? new Date(
+                            (selectedZone as any).createdAt,
+                          ).toLocaleString()
+                        : "N/A"}
+                    </span>
+                  </div>
+
+                  <div className="border-t" />
+
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">Updated At</span>
+                    <span className="font-medium">
+                      {(selectedZone as any).updatedAt
+                        ? new Date(
+                            (selectedZone as any).updatedAt,
+                          ).toLocaleString()
+                        : "N/A"}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </DialogContent>
